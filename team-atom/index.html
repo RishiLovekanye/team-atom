@@ -1,0 +1,1550 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TEAM ATOM — Chaos Theory, the Double Pendulum &amp; the Chaos Lab</title>
+<meta name="description" content="TEAM ATOM: a physics project on Chaos Theory and the double pendulum, and the four people behind it.">
+<meta name="theme-color" content="#050505">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:title" content="TEAM ATOM — Chaos Theory, the Double Pendulum &amp; the Chaos Lab">
+<meta property="og:description" content="A physics project on Chaos Theory and the double pendulum, with an interactive Chaos Lab and experimental records.">
+<meta property="og:image" content="https://team-atom-chaos-theory.vercel.app/assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="assets/css/vineet-record.css">
+<style>
+/* ============ 1. TOKENS — one monochrome system: black, charcoal, graphite, grey ============ */
+:root{
+  --bg:#050505; --bg-2:#0a0a0a; --bg-3:#101010;
+  --glass:rgba(25,25,25,.72); --glass-2:rgba(35,35,35,.60); --card:rgba(22,22,22,.76);
+  --text:#f5f5f5; --text-2:#b5b5b5; --text-3:#8e8e8e;
+  --line:rgba(255,255,255,.16); --line-hi:rgba(255,255,255,.26); --hl:rgba(255,255,255,.08);
+  --r-panel:28px; --r-card:20px;
+  --ease:cubic-bezier(.22,.61,.36,1);
+  --font:"Inter","Manrope","DM Sans","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+  --s1:8px; --s2:16px; --s3:24px; --s4:32px; --s5:48px; --s6:64px; --s7:96px;   /* 8pt rhythm */
+}
+*{box-sizing:border-box}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 17px/1.65 var(--font);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+img,video,canvas{display:block;max-width:100%}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:fixed;left:16px;top:-80px;z-index:50;padding:12px 18px;border-radius:12px;background:#f5f5f5;color:#050505;text-decoration:none;font-weight:500;transition:top .2s var(--ease)}
+.skip:focus{top:16px}
+:focus-visible{outline:2px solid #f5f5f5;outline-offset:3px}
+
+/* ============ 2. HERO ============ */
+.hero{position:relative;height:100vh;height:100svh;min-height:320px;background:#000;overflow:hidden}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;background:#000;
+  filter:saturate(1.25) contrast(1.03)}   /* full sakura colour in the intro */
+@media (max-aspect-ratio:1/1){.hero video{object-fit:contain}}     /* portrait: keep the whole logo on screen */
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,0) 0,rgba(0,0,0,.35) 40%,rgba(0,0,0,.8) 78%,#000 100%)}
+.hero-petals{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.hero-play,.hero-cue{z-index:3}
+.hero{cursor:crosshair}
+.hero-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;align-items:center;gap:12px;min-height:52px;padding:0 26px 0 20px;
+  color:var(--text);font:500 14px/1 var(--font);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;
+  background:var(--glass);border:1px solid var(--line);border-radius:999px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  transition:background-color .3s var(--ease),border-color .3s var(--ease)}
+.hero-play:hover{background:rgba(45,45,45,.8);border-color:var(--line-hi)}
+.hero-play[data-show="true"]{display:inline-flex}
+.hero-play svg{width:16px;height:16px;fill:currentColor}
+.hero-cue{position:absolute;left:50%;bottom:max(22px,env(safe-area-inset-bottom));width:48px;height:48px;margin-left:-24px;display:grid;place-items:center;color:var(--text);
+  border-radius:50%;opacity:0;pointer-events:none;transition:opacity .9s var(--ease),background-color .2s}
+.hero-cue[data-show="true"]{opacity:.7;pointer-events:auto}
+.hero-cue:hover{opacity:1;background:var(--hl)}
+
+/* ============ 3. SHARED GLASS ============ */
+.glass{position:relative;background:var(--glass);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border:1px solid var(--line);
+  box-shadow:0 10px 35px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.07)}
+/* barely-there top-edge reflection */
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 38%)}
+.lum{text-shadow:0 0 5px rgba(255,255,255,.07)}
+.lum-soft{text-shadow:0 0 4px rgba(255,255,255,.035)}
+.eyebrow{display:inline-block;font:500 12px/1 var(--font);letter-spacing:.2em;text-transform:uppercase;color:var(--text-3)}
+
+/* ============ 4. CHAOS THEORY (level 1) ============ */
+.chaos{position:relative;display:flex;align-items:flex-start;justify-content:center;margin:0;padding:clamp(48px,7vh,90px) var(--s3) clamp(40px,5vw,64px);overflow:hidden;isolation:isolate;
+  background:
+    radial-gradient(900px 520px at 50% 16%,rgba(255,255,255,.055),transparent 66%),
+    radial-gradient(700px 480px at 88% 86%,rgba(255,255,255,.035),transparent 64%),
+    linear-gradient(180deg,#000 0,#000 4%,var(--bg) 24%,var(--bg-3) 100%)}
+.chaos::before{content:"";position:absolute;left:0;right:0;top:0;height:300px;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#000 0,rgba(0,0,0,.7) 35%,rgba(0,0,0,0) 100%)}
+.chaos canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-2;opacity:.5;pointer-events:none}
+.panel{width:min(100%,1320px);padding:clamp(32px,6vw,80px) clamp(24px,6vw,96px);border-radius:var(--r-panel);text-align:center}
+.panel>*{position:relative}
+.panel h2{margin:var(--s3) 0;font:500 clamp(36px,6vw,68px)/1.05 var(--font);letter-spacing:.08em;text-transform:uppercase;color:#f1f1f1}
+.panel h3{margin:var(--s5) 0 var(--s2);font:500 14px/1.3 var(--font);letter-spacing:.24em;text-transform:uppercase;color:var(--text-2)}
+.panel p{margin:0 auto;max-width:66ch;color:var(--text-2)}
+.lab-link{display:inline-flex;align-items:center;gap:10px;margin-top:var(--s4);min-height:44px;padding:0 22px;border-radius:999px;color:var(--text);text-decoration:none;font:500 13px/1 var(--font);letter-spacing:.14em;text-transform:uppercase;background:rgba(255,255,255,.06);border:1px solid var(--line);transition:background-color .35s ease,border-color .35s ease}
+.lab-link:hover{background:rgba(255,255,255,.11);border-color:var(--line-hi)}
+.panel .rule{width:min(240px,50%);height:1px;margin:var(--s5) auto 0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.26),transparent)}
+
+/* ============ 5. TEAM (level 2) ============ */
+.team{position:relative;padding:0 var(--s3) var(--s7);overflow:hidden;isolation:isolate;
+  background:
+    radial-gradient(800px 600px at 12% 70%,rgba(255,255,255,.035),transparent 64%),
+    radial-gradient(800px 600px at 90% 60%,rgba(255,255,255,.03),transparent 64%),
+    linear-gradient(180deg,var(--bg-3),var(--bg-2) 70%,var(--bg))}
+.team-grid{width:min(100%,1320px);margin:0 auto;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;align-items:stretch}
+.team-card{padding:var(--s4) var(--s3) var(--s4);display:flex;flex-direction:column;border-radius:var(--r-card);background:var(--card);
+  border:1px solid rgba(255,255,255,.15);box-shadow:0 10px 35px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.035);
+  -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);outline-offset:6px;
+  transition:transform .35s ease,border-color .35s ease,box-shadow .35s ease}
+.team-card::before{border-radius:inherit}
+.team-card>*{position:relative}
+.team-card .atom{width:34px;height:auto;aspect-ratio:139/128;object-fit:contain;margin:0 0 var(--s4);opacity:.92;align-self:flex-start}
+.team-card h3{margin:0;font:500 clamp(26px,2.2vw,30px)/1.12 var(--font);letter-spacing:.005em;color:#f1f1f1}
+.team-card .role{margin:var(--s1) 0 0;font:500 12px/1.55 var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--text-3)}
+.team-card hr{width:100%;height:1px;margin:var(--s3) 0;border:0;background:linear-gradient(90deg,rgba(255,255,255,.22),rgba(255,255,255,.04))}
+.team-card ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.team-card li{position:relative;padding-left:16px;font-size:15px;line-height:1.55;color:#bdbdbd}
+.team-card li::before{content:"";position:absolute;left:0;top:.68em;width:6px;height:1px;background:rgba(255,255,255,.5)}
+.team-card:hover,.team-card:focus-visible{transform:translateY(-3px);border-color:rgba(255,255,255,.23);box-shadow:0 12px 38px rgba(0,0,0,.34),0 0 12px rgba(255,255,255,.025),inset 0 1px 0 rgba(255,255,255,.06)}
+
+@media (min-width:1100px){.team-card .role{min-height:3.1em}}
+@media (max-width:1099px){.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:639px){
+  body{font-size:16px}
+  .chaos{padding:var(--s5) 16px var(--s4)}.team{padding:0 16px var(--s6)}
+  .team-grid{grid-template-columns:minmax(0,1fr)}
+  .glass,.team-card{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}     /* lighter blur on phones */
+  .team-card .atom{margin-bottom:var(--s3)}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .glass{background:rgba(22,22,22,.94)}.team-card{background:rgba(22,22,22,.94)}
+}
+
+/* ============ 6. MOTION ============ */
+.js .reveal{opacity:0;transform:translateY(20px);transition:opacity .9s var(--ease),transform .9s var(--ease),border-color .35s ease,box-shadow .35s ease}
+.js .reveal.in{opacity:1;transform:none}
+.js .team-card.reveal.in:hover,.js .team-card.reveal.in:focus-visible{transform:translateY(-3px)}
+.js .team-card.reveal:nth-child(2){transition-delay:.08s,.08s,0s,0s}
+.js .team-card.reveal:nth-child(3){transition-delay:.16s,.16s,0s,0s}
+.js .team-card.reveal:nth-child(4){transition-delay:.24s,.24s,0s,0s}
+.js .team-card.reveal.in:hover,.js .team-card.reveal.in:focus-visible{transition-delay:0s}
+@media (prefers-reduced-motion:reduce){
+  .js .reveal,.js .reveal.in,.team-card,.hero-cue,.hero-play{transition:none!important;transform:none!important;opacity:1}
+}
+#lab{
+  --bg:#080808; --g1:rgba(35,35,35,.72); --g2:rgba(22,22,22,.82); --g3:rgba(255,255,255,.04);
+  --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.18); --text:#f2f2f2; --text2:#a5a5a5; --text3:#777;
+  --green:#5fe08a; --blue:#5aa9ff; --r:16px; --r2:12px; --ease:cubic-bezier(.22,.61,.36,1);
+  --font:"Inter","Manrope","DM Sans","Helvetica Neue",Arial,system-ui,sans-serif;
+  --math:"STIX Two Math","Cambria Math","Latin Modern Math","Times New Roman",Georgia,serif;
+}
+#lab *{box-sizing:border-box}
+#lab{margin:0;color:var(--text);font:400 15px/1.55 var(--font);-webkit-font-smoothing:antialiased;
+  background:radial-gradient(1000px 520px at 50% -8%,rgba(255,255,255,.06),transparent 65%),radial-gradient(700px 500px at 100% 100%,rgba(255,255,255,.035),transparent 65%),var(--bg);}
+#lab button,#lab input,#lab select,#lab textarea{font:inherit;color:inherit}
+#lab :focus-visible{outline:2px solid #f2f2f2;outline-offset:2px}
+#lab .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#lab .glass{background:var(--g1);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:0 10px 32px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.05)}
+@supports not (backdrop-filter:blur(1px)){#lab .glass{background:rgba(26,26,26,.95)}}
+#lab .glass.dim{background:var(--g2)}
+#lab .topbar{position:sticky;top:10px;z-index:20;margin:10px 12px 0;display:flex;align-items:center;gap:14px;padding:8px 10px 8px 14px}
+#lab .brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:500;letter-spacing:.14em;text-transform:uppercase;font-size:12px;white-space:nowrap}
+#lab .brand img{height:34px;width:auto}
+#lab .brand em{font-style:normal;color:var(--text3)}
+#lab nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;padding:2px}
+#lab nav::-webkit-scrollbar{display:none}
+#lab nav button{white-space:nowrap;background:transparent;border:1px solid transparent;border-radius:10px;padding:7px 12px;font-size:13px;color:var(--text2);cursor:pointer;transition:background .25s var(--ease),border-color .25s,color .25s}
+#lab nav button:hover{background:var(--g3);color:var(--text)}
+#lab nav button[aria-selected="true"]{color:var(--text);border-color:var(--line2);background:rgba(255,255,255,.07);box-shadow:0 0 10px rgba(255,255,255,.04)}
+#lab .modechip{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);border:1px solid var(--line);border-radius:999px;padding:5px 10px;white-space:nowrap}
+#lab .modechip b{color:var(--text);font-weight:500}
+#lab .labmain{padding:14px 12px 40px;max-width:1700px;margin:0 auto}
+#lab .view{display:none}
+#lab .view.on{display:block;animation:vin .35s var(--ease)}
+@keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#lab .sim.on{display:grid;grid-template-columns:330px minmax(0,1fr);gap:14px;align-items:start}
+#lab .side{display:grid;gap:12px;position:sticky;top:78px;max-height:calc(100vh - 92px);overflow:auto;padding-right:2px;scrollbar-width:thin}
+#lab .card{padding:14px 16px}
+#lab h2.t{margin:0 0 4px;font:500 20px/1.2 var(--font);letter-spacing:.02em}
+#lab h3{margin:0 0 10px;font:500 11px/1.3 var(--font);letter-spacing:.18em;text-transform:uppercase;color:var(--text2)}
+#lab .sub{color:var(--text2);font-size:13px;margin:0 0 12px}
+#lab .main{display:grid;gap:12px;min-width:0;grid-template-columns:minmax(0,1fr)}
+#lab .stagewrap{position:relative;overflow:hidden;height:min(62vh,640px);min-height:340px;background:#0b0b0b}
+#lab #stage{width:100%;height:100%;display:block;touch-action:none;cursor:default}
+#lab .badge{position:absolute;left:12px;top:10px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--text2);pointer-events:none}
+#lab .legend{position:absolute;right:12px;top:10px;font-size:11px;color:var(--text2);display:flex;gap:12px;pointer-events:none}
+#lab .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+#lab .hint{position:absolute;left:12px;bottom:10px;font-size:11px;color:var(--text3);pointer-events:none}
+#lab .warn{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--g2);border:1px solid var(--line2);border-radius:10px;padding:6px 12px;font-size:12px;display:none}
+#lab .timepanel{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 14px}
+#lab .sw{font:500 26px/1 var(--font);font-variant-numeric:tabular-nums;letter-spacing:.02em;min-width:140px}
+#lab .sw small{display:block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--text3);margin-bottom:4px}
+#lab .btns{display:flex;gap:6px;flex-wrap:wrap}
+#lab .btn{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:7px 13px;font-size:13px;cursor:pointer;transition:background .25s var(--ease),border-color .25s,box-shadow .25s;min-height:36px}
+#lab .btn:hover{background:rgba(255,255,255,.1);border-color:var(--line2);box-shadow:0 0 10px rgba(255,255,255,.04)}
+#lab .btn:active{transform:translateY(1px)}
+#lab .btn.pri{background:rgba(255,255,255,.12);border-color:var(--line2)}
+#lab .btn.sm{padding:4px 9px;font-size:12px;min-height:28px}
+#lab .btn.danger:hover{border-color:rgba(255,160,160,.5)}
+#lab .btn[disabled]{opacity:.4;pointer-events:none}
+#lab .speed{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:12px;color:var(--text2)}
+#lab .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+#lab .ctl{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:0 0 10px;align-items:center}
+#lab .ctl label{font-size:12.5px;color:var(--text2)}
+#lab .ctl .val{display:flex;align-items:center;gap:4px}
+#lab .ctl input[type=number],#lab .field,#lab select.field,#lab textarea.field,#lab input.field{background:rgba(10,10,10,.6);border:1px solid var(--line);border-radius:8px;padding:5px 8px;color:var(--text);width:100%}
+#lab .ctl input[type=number]{width:82px;text-align:right;font-variant-numeric:tabular-nums}
+#lab .ctl .u{font-size:11px;color:var(--text3);min-width:22px}
+#lab .ctl input[type=range]{grid-column:1/-1;width:100%}
+#lab input[type=range]{-webkit-appearance:none;appearance:none;height:18px;background:transparent;cursor:pointer}
+#lab input[type=range]::-webkit-slider-runnable-track{height:3px;background:rgba(255,255,255,.18);border-radius:3px}
+#lab input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5.5px;border-radius:50%;background:#e8e8e8;border:2px solid #222;box-shadow:0 0 6px rgba(255,255,255,.2)}
+#lab input[type=range]::-moz-range-track{height:3px;background:rgba(255,255,255,.18)}
+#lab input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#e8e8e8;border:2px solid #222}
+#lab select.field{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#999 50%),linear-gradient(135deg,#999 50%,transparent 50%);background-position:calc(100% - 15px) 55%,calc(100% - 10px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:26px}
+#lab select.field option{background:#161616}
+#lab .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#lab .chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);margin:6px 0;cursor:pointer}
+#lab .chk input{accent-color:#bdbdbd}
+#lab table.vals{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+#lab table.vals td{padding:3px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+#lab table.vals td:first-child{color:var(--text2)}
+#lab table.vals td:last-child{text-align:right}
+#lab .tabs{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}
+#lab .tabs button{background:transparent;border:1px solid transparent;border-radius:8px;padding:4px 10px;font-size:12px;color:var(--text2);cursor:pointer}
+#lab .tabs button[aria-selected=true]{border-color:var(--line2);color:var(--text);background:rgba(255,255,255,.07)}
+#lab canvas.chart{width:100%;height:230px;display:block}
+#lab .note{font-size:12.5px;color:var(--text2);line-height:1.55}
+#lab .note b{color:var(--text);font-weight:500}
+#lab .eq{font-family:var(--math);font-size:16px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;overflow-x:auto;white-space:pre-wrap;line-height:1.6}
+#lab .pill{display:inline-block;border:1px solid var(--line2);border-radius:999px;padding:1px 9px;font-size:11px;letter-spacing:.06em;color:var(--text2)}
+#lab .pill.verified{color:#e8e8e8;border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.08)}
+#lab .pill.team{border-style:dashed}
+#lab .pill.expl{opacity:.85}
+#lab .tw{overflow:auto;max-height:56vh;border-radius:var(--r2);border:1px solid var(--line);background:var(--g2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#lab table.dt{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+#lab .dt th{position:sticky;top:0;background:rgba(28,28,28,.95);text-align:left;font:500 11px var(--font);letter-spacing:.1em;text-transform:uppercase;color:var(--text2);padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:1}
+#lab .dt td{padding:7px 10px;border-bottom:1px solid rgba(255,255,255,.05);white-space:nowrap}
+#lab .dt td.n{text-align:right}
+#lab .dt tr:hover td{background:rgba(255,255,255,.04)}
+#lab .dt td.wrap{white-space:normal;min-width:180px;max-width:320px}
+#lab .empty{padding:26px;text-align:center;color:var(--text3);font-size:13px}
+#lab .page{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+#lab .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+#lab .entry{padding:12px 14px;border:1px solid var(--line);border-radius:var(--r2);background:rgba(18,18,18,.55);display:grid;gap:6px}
+#lab .entry h4{margin:0;font:500 15px var(--font)}
+#lab .entry p{margin:0;white-space:pre-wrap;color:#cfcfcf;font-size:14px}
+#lab .entry .meta{font-size:11.5px;color:var(--text3);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#lab .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+#lab dialog{border:1px solid var(--line2);border-radius:18px;background:rgba(24,24,24,.9);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);color:var(--text);padding:0;width:min(640px,94vw);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#lab dialog::backdrop{background:rgba(0,0,0,.6)}
+#lab dialog form{padding:18px 20px;display:grid;gap:10px}
+#lab dialog label{font-size:12px;color:var(--text2);display:grid;gap:4px}
+#lab dialog textarea{min-height:90px;resize:vertical}
+#lab .out{display:grid;gap:10px}
+#lab .out .blk{border:1px solid var(--line);border-radius:var(--r2);padding:10px 12px;background:rgba(0,0,0,.25)}
+#lab .out .blk h5{margin:0 0 4px;font:500 10.5px var(--font);letter-spacing:.16em;text-transform:uppercase;color:var(--text3)}
+#lab .out .res{font-family:var(--math);font-size:20px}
+#lab .err{border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:10px 12px;color:#e5e5e5;background:rgba(255,255,255,.05)}
+#lab .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;padding:9px 16px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .3s}
+#lab .toast.on{opacity:1}
+@media (max-width:1000px){#lab .sim.on{grid-template-columns:minmax(0,1fr)}
+#lab .side{position:static;max-height:none;overflow:visible}
+#lab .grid2{grid-template-columns:minmax(0,1fr)}
+#lab .speed{margin-left:0}
+#lab .glass,#lab dialog{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#lab .modechip{display:none}
+#lab .topbar{top:6px}
+
+}
+@media (prefers-reduced-motion:reduce){#lab .view.on{animation:none}
+#lab *{transition:none!important}}
+#lab .stagectl{position:absolute;right:12px;top:34px;display:flex;gap:6px}
+#lab .qc{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:18px}
+#lab .qcout{font:500 28px var(--math);text-align:right;padding:8px 4px 2px;min-height:44px;overflow-x:auto;white-space:nowrap}
+#lab .qchist{font:13px var(--math);color:var(--text3);text-align:right;min-height:34px;margin-bottom:8px}
+#lab .keys{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#lab .keys .btn{padding:8px 0;font-size:15px;min-height:40px;text-align:center}
+#lab .keys .op{background:rgba(255,255,255,.09)}
+#lab .keys .eqk{background:rgba(255,255,255,.2);border-color:var(--line2)}
+@media (max-width:760px){#lab .qc{grid-template-columns:minmax(0,1fr)}}
+#lab .view:not(.on){display:none!important}
+#lab .page.on{display:grid}
+
+
+#lab .glass::before{display:none}
+#lab{position:relative;padding:8px 0 40px;scroll-margin-top:0}
+#lab .topbar{margin-top:6px}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#chaos">Skip the introduction</a>
+
+<main>
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="hero" aria-label="TEAM ATOM introduction">
+    <h1 class="sr">TEAM ATOM</h1>
+    <video id="heroVideo" muted playsinline autoplay preload="auto" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" aria-label="TEAM ATOM cinematic introduction animation" width="1920" height="1080"></video>
+    <canvas class="hero-petals" id="petals" aria-hidden="true"></canvas>
+    <button class="hero-play" id="heroPlay" type="button" aria-label="Play the introduction">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Play intro
+    </button>
+    <a class="hero-cue" id="heroCue" href="#chaos" aria-label="Continue to Chaos Theory">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  </section>
+
+  <!-- ============ LEVEL 1 · CHAOS THEORY ============ -->
+  <section class="chaos" id="chaos" aria-labelledby="chaos-h">
+    <canvas id="trace" aria-hidden="true"></canvas>
+    <div class="panel glass reveal" data-reveal>
+      <span class="eyebrow">The science behind the motion</span>
+      <h2 id="chaos-h" class="lum">Chaos Theory</h2>
+      <p class="lum-soft">Chaos Theory explores how complex systems can produce highly unpredictable behaviour even when governed by deterministic laws. In systems such as the double pendulum, extremely small differences in initial conditions can lead to dramatically different motion over time.</p>
+      <div class="rule" aria-hidden="true"></div>
+      <h3 class="lum">The Double Pendulum</h3>
+      <p class="lum-soft">The double pendulum consists of two connected pendulums. Its nonlinear dynamics make it a classic demonstration of sensitivity to initial conditions and chaotic motion.</p>
+      <a class="lab-link" href="#lab">Open the Chaos Lab <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <!-- ============ LEVEL 2 · FOUR EQUAL MEMBER CARDS ============ -->
+  <section class="team" id="team" aria-labelledby="team-h">
+    <h2 id="team-h" class="sr">The TEAM ATOM members and their contributions</h2>
+    <ul class="team-grid">
+      <li class="team-card glass reveal" data-reveal tabindex="0" aria-labelledby="m2">
+        <img class="atom" src="assets/img/logo-mark-128.png" width="139" height="128" alt="TEAM ATOM orbital symbol" loading="lazy">
+        <h3 id="m2" class="lum">Rajat</h3><p class="role">Mathematical Modelling &amp; Data Lead</p><hr>
+        <ul class="lum-soft">
+          <li>Develop mathematical relationships used in the simulation.</li>
+          <li>Work on numerical calculations.</li>
+          <li>Create experimental graphs and data tables.</li>
+          <li>Compare results under different parameter settings.</li>
+          <li>Prepare observations and conclusions.</li>
+        </ul>
+      </li>
+      <li class="team-card glass reveal" data-reveal tabindex="0" aria-labelledby="m1">
+        <img class="atom" src="assets/img/logo-mark-128.png" width="139" height="128" alt="TEAM ATOM orbital symbol" loading="lazy">
+        <h3 id="m1" class="lum">Suyash</h3><p class="role">Physics &amp; Research Lead</p><hr>
+        <ul class="lum-soft">
+          <li>Research underlying physics principles.</li>
+          <li>Collect and verify governing equations.</li>
+          <li>Understand assumptions behind the mathematical model.</li>
+          <li>Prepare theoretical explanations and references.</li>
+          <li>Cross-check simulation behaviour against expected physics.</li>
+        </ul>
+      </li>
+      <li class="team-card glass reveal" data-reveal tabindex="0" aria-labelledby="m3">
+        <img class="atom" src="assets/img/logo-mark-128.png" width="139" height="128" alt="TEAM ATOM orbital symbol" loading="lazy">
+        <h3 id="m3" class="lum">Vineet</h3><p class="role">Documentation &amp; Testing Lead</p><hr>
+        <ul class="lum-soft">
+          <li>Prepare the Stage 2 proposal.</li>
+          <li>Document apparatus, variables and methodology.</li>
+          <li>Test simulation behaviour and identify bugs.</li>
+          <li>Maintain screenshots and experimental records.</li>
+          <li>Prepare possible viva questions and answers.</li>
+        </ul>
+      </li>
+      <li class="team-card glass reveal" data-reveal tabindex="0" aria-labelledby="m4">
+        <img class="atom" src="assets/img/logo-mark-128.png" width="139" height="128" alt="TEAM ATOM orbital symbol" loading="lazy">
+        <h3 id="m4" class="lum">Rishikesh</h3><p class="role">Project Lead &amp; Simulator Development Lead</p><hr>
+        <ul class="lum-soft">
+          <li>Coordinate overall project planning and team responsibilities.</li>
+          <li>Define simulator architecture and development workflow.</li>
+          <li>Drive interactive simulator development and feature integration.</li>
+          <li>Develop UI/UX concepts and visual experience.</li>
+          <li>Direct AI-assisted development and prompt engineering.</li>
+          <li>Integrate physics, mathematical modelling and visualization.</li>
+          <li>Coordinate final presentation and project delivery.</li>
+        </ul>
+      </li>
+    </ul>
+  </section>
+  <!-- ============ CHAOS LAB ============ -->
+  <section id="lab" aria-label="TEAM ATOM Chaos Lab">
+<header class="topbar glass" role="banner">
+  <a class="brand" href="#chaos" aria-label="Back to the introduction"><img src="assets/img/logo-wordmark.png" alt="Team Atom" width="85" height="34"><em>Chaos Lab</em></a>
+  <nav id="nav" role="tablist" aria-label="Laboratory sections"></nav>
+  <div class="modechip" id="modeChip" aria-live="polite"></div>
+</header>
+<div class="labmain" id="views">
+  <!-- SIMULATION (dumb / single / chaos share this view) -->
+  <section id="v-sim" class="view sim" role="tabpanel">
+    <aside class="side" aria-label="Controls">
+      <div class="card glass"><h3 id="initTitle">Initial conditions</h3><div id="ctlInit"></div><div class="row"><button class="btn sm" id="btnApplyReset" type="button">Apply &amp; restart</button></div></div>
+      <div class="card glass" id="cardParam"><h3>Physical parameters</h3><div id="ctlParam"></div></div>
+      <div class="card glass"><h3>Mouse interaction</h3>
+        <label class="chk"><input type="radio" name="dragmode" value="position" checked> Position only — velocity becomes zero on release</label>
+        <label class="chk"><input type="radio" name="dragmode" value="throw"> Throw / impulse — drag speed sets angular velocity</label>
+        <p class="note" id="throwOut">Grab a bob and drag it. Works while running or paused.</p></div>
+      <div class="card glass"><h3>Current values</h3><table class="vals" id="vals"></table></div>
+    </aside>
+    <div class="main">
+      <div class="stagewrap glass" id="stagewrap">
+        <canvas id="stage" tabindex="0" aria-label="Pendulum simulation. Drag the bobs with the mouse or touch." role="img"></canvas>
+        <div class="badge" id="stageBadge"></div><div class="legend" id="stageLegend"></div>
+        <div class="stagectl"><button class="btn sm" id="btnTwin" type="button" aria-pressed="false">Hide twin</button><button class="btn sm" id="zOut" type="button" aria-label="Zoom out">−</button><button class="btn sm" id="zIn" type="button" aria-label="Zoom in">+</button><button class="btn sm" id="zFit" type="button">Fit</button></div><div class="hint">Drag a bob · Ctrl + wheel to zoom · Space = start/pause</div><div class="warn" id="warn" role="alert"></div>
+      </div>
+      <div class="timepanel glass" aria-label="Simulation time controls">
+        <div class="sw"><small>Simulation time</small><span id="sw">00:00.000</span></div>
+        <div class="btns">
+          <button class="btn pri" id="btnRun" type="button">Start</button>
+          <button class="btn" id="btnBack" type="button" title="Step back one frame (1/60 s)">◀ Step</button>
+          <button class="btn" id="btnFwd" type="button" title="Step forward one frame (1/60 s)">Step ▶</button>
+          <button class="btn" id="btnReset" type="button">Reset</button>
+        </div>
+        <div class="speed"><label for="speed">Speed</label><input id="speed" type="range" min="0.1" max="4" step="0.1" value="1" aria-label="Simulation speed"><output id="speedOut">1.0×</output></div>
+      </div>
+      <div class="grid2" id="lower">
+        <div class="card glass" id="cardTraj"><h3>Trajectory analysis</h3>
+          <div class="row" style="margin-bottom:6px"><button class="btn pri" id="btnPredict" type="button">Predict trajectory</button><button class="btn" id="btnClearPred" type="button">Clear prediction</button><button class="btn" id="btnClearTrail" type="button">Clear trails</button></div>
+          <label class="chk"><input type="checkbox" id="showHist" checked> Show historical trajectory</label>
+          <label class="chk"><input type="checkbox" id="showPred" checked> Show predicted trajectory</label>
+          <label class="chk" id="rowCmp"><input type="checkbox" id="cmpPert"> Compare with a perturbed forecast</label>
+          <label class="chk"><input type="checkbox" id="pauseTrail"> Pause trail accumulation</label>
+          <div class="ctl"><label for="horizon">Prediction horizon</label><div class="val"><select class="field" id="horizon" style="width:90px"><option>2</option><option selected>5</option><option>10</option><option>20</option></select><span class="u">s</span></div></div>
+          <div class="ctl"><label for="trDur">Trail duration</label><div class="val"><output id="trDurO">20</output><span class="u">s</span></div><input type="range" id="trDur" min="1" max="60" step="1" value="20"></div>
+          <div class="ctl"><label for="trInt">Trail intensity</label><div class="val"><output id="trIntO">1.0</output></div><input type="range" id="trInt" min="0.2" max="2" step="0.1" value="1"></div>
+          <div class="ctl"><label for="trOp">Trail opacity</label><div class="val"><output id="trOpO">0.85</output></div><input type="range" id="trOp" min="0.1" max="1" step="0.05" value="0.85"></div>
+          <div class="ctl"><label for="prOp">Prediction opacity</label><div class="val"><output id="prOpO">0.7</output></div><input type="range" id="prOp" min="0.1" max="1" step="0.05" value="0.7"></div>
+          <div id="predOut" class="note"></div>
+        </div>
+        <div class="card glass"><h3>Scientific graphs</h3><div class="tabs" id="gTabs" role="tablist"></div><canvas class="chart" id="chart" role="img" aria-label="Live graph"></canvas><div class="note" id="chartNote"></div></div>
+      </div>
+      <div class="card glass" id="cardQC"><h3>Calculator</h3>
+        <div class="qc"><div>
+          <input class="field" id="qcIn" inputmode="text" autocomplete="off" spellcheck="false" aria-label="Calculator expression" placeholder="e.g. 2π√(L/g) — type or tap keys" style="font:500 18px var(--math);padding:10px 12px">
+          <div class="qcout" id="qcOut" aria-live="polite">0</div><div class="qchist" id="qcHist"></div>
+          <div class="keys" id="qcKeys"></div></div>
+          <div><h3>Insert live value</h3><div class="row" id="qcVals"></div><h3 style="margin-top:14px">Quick formulas (uses current values)</h3><div class="row" id="qcForm"></div><p class="note" style="margin-top:10px">Functions: sin cos tan asin acos atan sqrt ln log exp abs · constants π e · <b>Ans</b> = last result · ^ for powers. For calculations on recorded measurements, use the <b>Calculator</b> section above.</p></div></div></div>
+      <div class="card glass" id="dumbInfo" style="display:none"></div>
+    </div>
+  </section>
+  <section id="v-obs" class="view page" role="tabpanel"></section>
+  <section id="v-calc" class="view page" role="tabpanel"></section>
+  <section id="v-research" class="view page" role="tabpanel"></section>
+  <section id="v-math" class="view page" role="tabpanel"></section>
+  <section id="v-notes" class="view page" role="tabpanel"></section>
+  <section id="v-phys" class="view page" role="tabpanel"></section>
+</div>
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+<div class="toast glass" id="toast" role="status"></div>
+
+  </section>
+</main>
+
+<script src="assets/js/vineet-record.js" defer></script>
+<script>
+(() => {
+  'use strict';
+  const root = document.documentElement; root.classList.add('js');
+  const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
+  const $ = (s) => document.querySelector(s);
+
+  /* ---------- smooth scroll that never fights the visitor ---------- */
+  let scrollRaf = 0;
+  const cancelScroll = () => { if (scrollRaf) { cancelAnimationFrame(scrollRaf); scrollRaf = 0; } };
+  ['wheel', 'touchstart', 'mousedown', 'keydown'].forEach((e) => addEventListener(e, cancelScroll, { passive: true }));
+  const chaosTop = () => Math.round($('#chaos').getBoundingClientRect().top + scrollY);
+  function glideTo(y, ms = 1500, settle) {
+    cancelScroll();
+    if (reduceMQ.matches) { scrollTo(0, y); return; }
+    const y0 = scrollY, d = y - y0, t0 = performance.now();
+    const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / ms);
+      scrollTo(0, y0 + d * ease(p));
+      if (p < 1) scrollRaf = requestAnimationFrame(step);
+      else { scrollRaf = 0; if (settle) requestAnimationFrame(() => { const d = chaosTop() - scrollY; if (Math.abs(d) > 2) scrollTo(0, chaosTop()); }); }
+    };
+    scrollRaf = requestAnimationFrame(step);
+  }
+  document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+    const t = document.getElementById(a.getAttribute('href').slice(1)); if (!t) return;
+    e.preventDefault(); glideTo(t.offsetTop, 1100); t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true });
+  }));
+
+  /* ---------- hero video ---------- */
+  const hero = $('#hero'), video = $('#heroVideo'), playBtn = $('#heroPlay'), cue = $('#heroCue');
+  // pick the lighter 720p encode on phones, small windows and data-saver / 2G connections; 1080p everywhere else
+  const net = navigator.connection || {}, lite = net.saveData || /(^|-)2g$/.test(net.effectiveType || '');
+  video.src = (lite || Math.min(innerWidth, screen.width || innerWidth) <= 900) ? 'assets/video/hero-720.mp4' : 'assets/video/hero-1080.mp4';
+  let handedOver = false;
+  const show = (el, on) => el.setAttribute('data-show', on ? 'true' : 'false');
+  function handOver() {                       // fires once, when the film has finished
+    if (handedOver) return; handedOver = true;
+    show(playBtn, false);
+    if (reduceMQ.matches) { show(cue, true); return; }          // reduced motion: no automatic scrolling
+    if (scrollY > hero.offsetHeight * 0.6) return;              // visitor already moved on: don't hijack
+    glideTo(chaosTop(), 1600, true);
+  }
+  video.loop = false;
+  video.addEventListener('ended', handOver);
+  video.addEventListener('playing', () => show(playBtn, false));
+  video.addEventListener('error', () => { show(playBtn, false); show(cue, true); });
+  playBtn.addEventListener('click', () => { video.play().catch(() => show(cue, true)); });
+  if (reduceMQ.matches) {
+    video.removeAttribute('autoplay'); video.pause();
+    video.poster = 'assets/img/poster-final.jpg'; show(playBtn, true); show(cue, true);
+  } else {
+    const p = video.play();
+    if (p && p.catch) p.catch(() => show(playBtn, true));       // autoplay blocked -> minimal play control
+    setTimeout(() => { if (video.paused && !video.ended && video.readyState < 3) show(playBtn, true); }, 1500);
+  }
+  // pause when scrolled out of view, resume when it returns (saves CPU/battery)
+  new IntersectionObserver(([e]) => {
+    if (video.ended || handedOver) return;
+    if (!e.isIntersecting) video.pause(); else if (!reduceMQ.matches && video.currentTime > 0) video.play().catch(() => {});
+  }, { threshold: .15 }).observe(hero);
+
+
+  /* ---------- interactive sakura petals over the hero: drift, react to cursor/touch, burst on click ---------- */
+  (() => {
+    if (reduceMQ.matches) return;
+    const c = $('#petals'), g = c.getContext('2d');
+    let w = 0, h = 0, dpr = 1, on = false, raf = 0, last = 0, started = false, t0 = 0, vis = false;
+    const mouse = { x: -999, y: -999, vx: 0, vy: 0, t: 0 };
+    const PINK = ['255,255,255', '236,236,236', '212,212,212', '246,246,246'];   // silver motes (matches the monochrome film)
+    const small = innerWidth < 700, N = small ? 28 : 60;
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const mk = (x, y, burst) => ({
+      x: x ?? rnd(0, w), y: y ?? rnd(-h * .2, h), s: rnd(5, 11), vx: burst ? rnd(-3, 3) : rnd(-.2, .2), vy: burst ? rnd(-3, 1) : rnd(.3, .9),
+      a: rnd(0, 6.28), va: rnd(-.03, .03), ph: rnd(0, 6.28), col: PINK[(Math.random() * PINK.length) | 0], al: rnd(.55, .9), life: burst ? 1 : 0 });
+    let P = [], ramp = 0;
+    function fit() { const r = c.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2); w = r.width; h = r.height; c.width = w * dpr; c.height = h * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    function petal(p) {
+      g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.scale(1, .55 + .45 * Math.cos(p.ph));
+      g.globalAlpha = p.al * ramp * (p.life ? Math.min(1, p.life) : 1); g.fillStyle = `rgb(${p.col})`;
+      g.beginPath(); g.moveTo(0, -p.s); g.bezierCurveTo(p.s, -p.s * .6, p.s * .7, p.s * .8, 0, p.s); g.bezierCurveTo(-p.s * .7, p.s * .8, -p.s, -p.s * .6, 0, -p.s); g.fill(); g.restore();
+    }
+    function tick(now) {
+      if (!on) return; raf = requestAnimationFrame(tick);
+      const dt = Math.min(2, (now - last) / 16.7 || 1); last = now;
+      ramp = Math.min(1, (now - t0) / 3500);
+      g.clearRect(0, 0, w, h);
+      const sway = Math.sin(now / 2600) * .25;
+      for (let i = P.length - 1; i >= 0; i--) {
+        const p = P[i], dx = p.x - mouse.x, dy = p.y - mouse.y, d2 = dx * dx + dy * dy;
+        if (d2 < 160 * 160 && d2 > 1) { const d = Math.sqrt(d2), f = (1 - d / 160); p.vx += dx / d * f * 1.1 + mouse.vx * f * .06; p.vy += dy / d * f * 1.1 + mouse.vy * f * .06; }
+        p.vx += (sway - p.vx) * .01 * dt; p.vy += (.6 - p.vy) * .01 * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.va * dt; p.ph += .03 * dt;
+        if (p.life) { p.life -= .004 * dt; if (p.life <= 0) { P.splice(i, 1); continue; } }
+        if (p.y > h + 20) { p.y = -20; p.x = rnd(0, w); } if (p.x < -30) p.x = w + 30; if (p.x > w + 30) p.x = -30;
+        petal(p);
+      }
+      mouse.vx *= .9; mouse.vy *= .9;
+    }
+    const pos = (e) => { const r = hero.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    hero.addEventListener('pointermove', (e) => { if (!started) return; const [x, y] = pos(e); mouse.vx = x - mouse.x; mouse.vy = y - mouse.y; mouse.x = x; mouse.y = y; });
+    hero.addEventListener('pointerleave', () => { mouse.x = mouse.y = -999; });
+    hero.addEventListener('pointerdown', (e) => {
+      if (!started || e.target.closest('.hero-play,.hero-cue')) return;
+      const [x, y] = pos(e); for (let i = 0; i < 18; i++) P.push(mk(x, y, true));
+    });
+    fit(); addEventListener('resize', fit); P = [];
+    const run = () => { if (started && vis && !on) { on = true; last = performance.now(); raf = requestAnimationFrame(tick); } };
+    new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis) run(); else { on = false; cancelAnimationFrame(raf); } }, { threshold: .05 }).observe(hero);
+    // the blossom fall belongs to the END of the film: it begins as the last frame lands
+    const begin = () => { if (started) return; started = true; t0 = performance.now(); P = Array.from({ length: N }, () => mk(undefined, rnd(-h * .9, -10))); run(); };
+    video.addEventListener('ended', begin); video.addEventListener('error', begin);
+    hero.__petals = begin;
+  })();
+
+  /* ---------- reveals ---------- */
+  const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+    if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+  }), { threshold: .12, rootMargin: '0px 0px -6% 0px' });
+  document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+
+  /* ---------- faint double-pendulum trace behind the Chaos Theory panel ----------
+     Three pendulums whose starting angles differ by 0.001 rad: the trails begin together, then part ways. Greys only. */
+  const cv = $('#trace'), cx = cv.getContext('2d');
+  let W = 0, H = 0, running = false, raf = 0;
+  const G = 9.81, PEN = [0, 0.001, 0.002].map((d) => ({ a1: 2.15 + d, a2: 2.45, w1: 0, w2: 0, trail: [] }));
+  const COLORS = ['240,240,240', '176,176,176', '124,124,124'];
+  function accel(a1, a2, w1, w2) {
+    const d = a1 - a2, s = Math.sin(d), c = Math.cos(d), den = 2 - c * c;
+    return [(-G * 3 * Math.sin(a1) - G * Math.sin(a1 - 2 * a2) - 2 * s * (w2 * w2 + w1 * w1 * c)) / den,
+            (2 * s * (2 * w1 * w1 + 2 * G * Math.cos(a1) + w2 * w2 * c)) / den];
+  }
+  function rk4(p, h) {
+    const f = (a1, a2, w1, w2) => { const [A1, A2] = accel(a1, a2, w1, w2); return [w1, w2, A1, A2]; };
+    const k1 = f(p.a1, p.a2, p.w1, p.w2);
+    const k2 = f(p.a1 + h / 2 * k1[0], p.a2 + h / 2 * k1[1], p.w1 + h / 2 * k1[2], p.w2 + h / 2 * k1[3]);
+    const k3 = f(p.a1 + h / 2 * k2[0], p.a2 + h / 2 * k2[1], p.w1 + h / 2 * k2[2], p.w2 + h / 2 * k2[3]);
+    const k4 = f(p.a1 + h * k3[0], p.a2 + h * k3[1], p.w1 + h * k3[2], p.w2 + h * k3[3]);
+    p.a1 += h / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]); p.a2 += h / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+    p.w1 += h / 6 * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]); p.w2 += h / 6 * (k1[3] + 2 * k2[3] + 2 * k3[3] + k4[3]);
+  }
+  function fit() {
+    const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 1.5);
+    W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  const TRAIL = 520;
+  function advance(n) {
+    for (let i = 0; i < n; i++) for (const p of PEN) rk4(p, 1 / 160);
+    const L = Math.min(W * 0.34, H * 0.28), px = W * 0.5, py = H * 0.2;
+    for (const p of PEN) {
+      p.trail.push([px + L * (Math.sin(p.a1) + Math.sin(p.a2)), py + L * (Math.cos(p.a1) + Math.cos(p.a2))]);
+      if (p.trail.length > TRAIL) p.trail.shift();
+    }
+  }
+  function paint() {
+    cx.clearRect(0, 0, W, H);
+    PEN.forEach((p, k) => {
+      const t = p.trail, n = t.length; if (n < 2) return;
+      const B = 8;                                         // alpha buckets keep the stroke count tiny
+      for (let b = 0; b < B; b++) {
+        cx.beginPath(); const i0 = Math.floor((n - 1) * b / B), i1 = Math.floor((n - 1) * (b + 1) / B);
+        cx.moveTo(t[i0][0], t[i0][1]); for (let i = i0 + 1; i <= i1; i++) cx.lineTo(t[i][0], t[i][1]);
+        cx.strokeStyle = `rgba(${COLORS[k]},${(0.05 + 0.45 * Math.pow((b + 1) / B, 2.2)).toFixed(3)})`; cx.lineWidth = 1.1; cx.stroke();
+      }
+    });
+  }
+  let last = 0;
+  function loop(now) {
+    if (!running) return;
+    if (now - last > 30) { last = now; advance(3); paint(); }
+    raf = requestAnimationFrame(loop);
+  }
+  fit(); addEventListener('resize', () => { fit(); paint(); });
+  if (reduceMQ.matches) { for (let i = 0; i < TRAIL; i++) advance(3); paint(); }       // one still frame, no animation
+  else new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && !running) { running = true; raf = requestAnimationFrame(loop); }
+    else if (!e.isIntersecting) { running = false; cancelAnimationFrame(raf); }
+  }, { threshold: .02 }).observe(cv);
+})();
+</script>
+<script>
+/* ======================================================================
+   TEAM ATOM CHAOS LAB — physics engine (no DOM). SI units, angles in radians,
+   measured from the downward vertical. Equations follow the team's validated
+   report (Lagrangian-derived explicit accelerations, classical RK4).
+   ====================================================================== */
+const Engine = (() => {
+  const TAU = Math.PI * 2;
+  /* Double pendulum: y = [θ1, θ2, ω1, ω2] ; returns [θ1'', θ2''] */
+  function accelDouble(y, p) {
+    const t1 = y[0], t2 = y[1], w1 = y[2], w2 = y[3], m1 = p.m1, m2 = p.m2, L1 = p.L1, L2 = p.L2, g = p.g;
+    const d = t1 - t2, sd = Math.sin(d), cd = Math.cos(d);
+    const den = 2 * m1 + m2 - m2 * Math.cos(2 * d);               // = 2(m1 + m2 sin²δ) > 0
+    const a1 = (-g * (2 * m1 + m2) * Math.sin(t1) - m2 * g * Math.sin(t1 - 2 * t2) - 2 * sd * m2 * (w2 * w2 * L2 + w1 * w1 * L1 * cd)) / (L1 * den);
+    const a2 = (2 * sd * (w1 * w1 * L1 * (m1 + m2) + g * (m1 + m2) * Math.cos(t1) + w2 * w2 * L2 * m2 * cd)) / (L2 * den);
+    return [a1, a2];
+  }
+  /* Single pendulum: y = [θ, ω]; model 'exact' (sin θ) or 'shm' (θ) */
+  function accelSingle(y, p, model) { return -(p.g / p.L1) * (model === 'shm' ? y[0] : Math.sin(y[0])); }
+  function rhs(kind, model, p) {
+    if (kind === 'double') return (y) => { const a = accelDouble(y, p); return [y[2], y[3], a[0], a[1]]; };
+    return (y) => [y[1], accelSingle(y, p, model)];
+  }
+  function rk4(f, y, h) {
+    const n = y.length, k1 = f(y), t2 = new Array(n), t3 = new Array(n), t4 = new Array(n), out = new Array(n);
+    for (let i = 0; i < n; i++) t2[i] = y[i] + 0.5 * h * k1[i];
+    const k2 = f(t2);
+    for (let i = 0; i < n; i++) t3[i] = y[i] + 0.5 * h * k2[i];
+    const k3 = f(t3);
+    for (let i = 0; i < n; i++) t4[i] = y[i] + h * k3[i];
+    const k4 = f(t4);
+    for (let i = 0; i < n; i++) out[i] = y[i] + (h / 6) * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]);
+    return out;
+  }
+  function step(kind, model, p, y, h) { return rk4(rhs(kind, model, p), y, h); }
+  function energyDouble(y, p) {
+    const d = y[0] - y[1];
+    const T = 0.5 * (p.m1 + p.m2) * p.L1 * p.L1 * y[2] * y[2] + 0.5 * p.m2 * p.L2 * p.L2 * y[3] * y[3] + p.m2 * p.L1 * p.L2 * y[2] * y[3] * Math.cos(d);
+    const V = -(p.m1 + p.m2) * p.g * p.L1 * Math.cos(y[0]) - p.m2 * p.g * p.L2 * Math.cos(y[1]);
+    return { T, V, E: T + V };
+  }
+  function energySingle(y, p, model) {
+    const T = 0.5 * p.m1 * p.L1 * p.L1 * y[1] * y[1];
+    const V = model === 'shm' ? 0.5 * p.m1 * p.g * p.L1 * y[0] * y[0] : p.m1 * p.g * p.L1 * (1 - Math.cos(y[0]));   // zero at the bottom
+    return { T, V, E: T + V };
+  }
+  function energy(kind, model, p, y) { return kind === 'double' ? energyDouble(y, p) : energySingle(y, p, model); }
+  function energyScale(kind, p) { return kind === 'double' ? (p.m1 + p.m2) * p.g * p.L1 : p.m1 * p.g * p.L1; }
+  function positions(kind, p, y) {
+    const x1 = p.L1 * Math.sin(y[0]), y1 = -p.L1 * Math.cos(y[0]);
+    if (kind !== 'double') return [[x1, y1]];
+    return [[x1, y1], [x1 + p.L2 * Math.sin(y[1]), y1 - p.L2 * Math.cos(y[1])]];
+  }
+  function accel(kind, model, p, y) { return kind === 'double' ? accelDouble(y, p) : [accelSingle(y, p, model)]; }
+  const wrapPi = (a) => { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; return a - Math.PI; };
+  const finite = (y) => y.every(Number.isFinite);
+  function agm(a, b) { for (let i = 0; i < 40; i++) { const an = 0.5 * (a + b), bn = Math.sqrt(a * b); if (Math.abs(an - bn) < 1e-15) return an; a = an; b = bn; } return a; }
+  const periodSmall = (L, g) => TAU * Math.sqrt(L / g);
+  const periodExact = (L, g, amp) => periodSmall(L, g) / agm(1, Math.cos(Math.min(Math.abs(amp), Math.PI - 1e-9) / 2));   // finite-amplitude pendulum
+  /* Independent forecast: works on COPIES only, never touches the live simulation. */
+  function predict(kind, model, p, y0, horizon, h, every) {
+    const f = rhs(kind, model, p), pts = [];
+    let y = y0.slice(), t = 0, nextSample = 0;
+    const E0 = energy(kind, model, p, y).E, n = Math.round(horizon / h);
+    const rec = () => { const P = positions(kind, p, y); pts.push({ t, y: y.slice(), P, E: energy(kind, model, p, y).E }); };
+    rec(); nextSample = every;
+    for (let i = 0; i < n; i++) {
+      y = rk4(f, y, h); t = (i + 1) * h;
+      if (!finite(y)) break;
+      if (t + 1e-12 >= nextSample) { rec(); nextSample += every; }
+    }
+    if (pts[pts.length - 1].t < t - 1e-9 && finite(y)) rec();
+    return { pts, E0 };
+  }
+  return { TAU, accelDouble, accelSingle, rhs, rk4, step, energy, energyDouble, energySingle, energyScale, positions, accel, wrapPi, finite, agm, periodSmall, periodExact, predict };
+})();
+if (typeof module !== 'undefined') module.exports = Engine;
+
+/* ============================ UTILITIES ============================ */
+const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
+const D2R = Math.PI / 180, R2D = 180 / Math.PI;
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = (x, d = 4) => !Number.isFinite(x) ? '—' : (x !== 0 && (Math.abs(x) >= 1e5 || Math.abs(x) < 1e-3)) ? x.toExponential(3) : String(+x.toFixed(d));
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const pad = (n, w = 2) => String(Math.floor(n)).padStart(w, '0');
+const clock = (t) => `${pad(t / 60)}:${pad(t % 60)}.${pad((t % 1) * 1000, 3)}`;
+let toastT = 0;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
+function h(html) { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; }
+
+/* ============================ STORAGE (IndexedDB, in-memory fallback) ============================ */
+const DB = (() => {
+  const STORES = ['observations', 'experiments', 'research', 'derivations', 'notes', 'meta'];
+  let db = null; const mem = Object.fromEntries(STORES.map((s) => [s, new Map()]));
+  const req = (r) => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  async function open() {
+    try {
+      db = await new Promise((res, rej) => {
+        const o = indexedDB.open('team-atom-chaos-lab', 1);
+        o.onupgradeneeded = () => STORES.forEach((s) => o.result.createObjectStore(s, { keyPath: 'id' }));
+        o.onsuccess = () => res(o.result); o.onerror = () => rej(o.error); o.onblocked = () => rej(new Error('blocked'));
+      });
+    } catch (e) { db = null; console.warn('IndexedDB unavailable, using memory only', e); }
+  }
+  const tx = (s, m) => db.transaction(s, m).objectStore(s);
+  return {
+    open,
+    persistent: () => !!db,
+    async all(s) { return db ? req(tx(s, 'readonly').getAll()) : [...mem[s].values()]; },
+    async get(s, id) { return db ? req(tx(s, 'readonly').get(id)) : mem[s].get(id); },
+    async put(s, o) { if (db) await req(tx(s, 'readwrite').put(o)); else mem[s].set(o.id, o); return o; },
+    async del(s, id) { if (db) await req(tx(s, 'readwrite').delete(id)); else mem[s].delete(id); },
+    async nextId(prefix, width = 4) {
+      const m = (await this.get('meta', 'ctr-' + prefix)) || { id: 'ctr-' + prefix, n: 0 };
+      m.n++; await this.put('meta', m); return `${prefix}-${String(m.n).padStart(width, '0')}`;
+    },
+  };
+})();
+
+/* ============================ CONFIG / RUNTIME ============================ */
+const MODES = {
+  dumb: { name: 'Dumb Mode', kind: 'single' },
+  single: { name: 'Single Pendulum', kind: 'single' },
+  chaos: { name: 'Chaos Theory', kind: 'double' },
+};
+const DEF = {
+  dumb: { t1: 30 * D2R, w1: 0, L1: 1, m1: 1, g: 9.81, h: 0.005, model: 'exact' },
+  single: { t1: 60 * D2R, w1: 0, L1: 1, m1: 1, g: 9.81, h: 0.005, model: 'exact' },
+  chaos: { t1: 90 * D2R, t2: 90 * D2R, w1: 0, w2: 0, L1: 1, L2: 1, m1: 1, m2: 1, g: 9.81, h: 0.005, eps: 0.001, showB: true },
+};
+const cfg = JSON.parse(JSON.stringify(DEF));
+const view = { trDur: 20, trInt: 1, trOp: 0.85, prOp: 0.7, showHist: true, showPred: true, cmpPert: false, horizon: 5, zoom: 1, yaw: 0, dragMode: 'position' };
+const RT = {};                       // one runtime per mode: switching modes never destroys a run
+let activeMode = 'chaos', activeView = 'sim';
+const cur = () => RT[activeMode];
+
+function y0(mode) {
+  const c = cfg[mode];
+  return MODES[mode].kind === 'double' ? [c.t1, c.t2, c.w1, c.w2] : [c.t1, c.w1];
+}
+function modelA(mode) { return mode === 'single' && cfg.single.model === 'shm' ? 'shm' : 'exact'; }
+function newRT(mode) {
+  const c = cfg[mode], kind = MODES[mode].kind;
+  const rt = { mode, kind, t: 0, running: false, started: false, acc: 0, trails: { a1: [], a2: [], b1: [], b2: [] }, hist: [], snaps: [], zc: [], tp: 0,
+    lastRec: -1, lastHist: -1, lastSnap: -1, expId: null, segT0: 0, trailPaused: false, pred: null, warn: '' };
+  rt.A = y0(mode); rt.prevA = rt.A.slice();
+  if (kind === 'double') { rt.B = rt.A.slice(); rt.B[0] += c.eps; }
+  else if (mode === 'single' && c.model === 'both') rt.B = rt.A.slice(); else rt.B = null;
+  rt.prevB = rt.B ? rt.B.slice() : null;
+  rt.init = { y: y0(mode), eps: c.eps, model: c.model };
+  rt.E0 = Engine.energy(kind, modelA(mode), c, rt.A).E;
+  rt.E0B = rt.B ? Engine.energy(kind, kind === 'double' ? 'exact' : 'shm', c, rt.B).E : 0;
+  record(rt, true);
+  return rt;
+}
+const modelB = (rt) => (rt.kind === 'double' ? 'exact' : 'shm');
+function rebaseEnergy(rt) { const c = cfg[rt.mode]; rt.E0 = Engine.energy(rt.kind, modelA(rt.mode), c, rt.A).E; if (rt.B) rt.E0B = Engine.energy(rt.kind, modelB(rt), c, rt.B).E; }
+
+/* ---------- recording (trails, graphs, snapshots, period) ---------- */
+function record(rt, force) {
+  const c = cfg[rt.mode], t = rt.t;
+  if (!rt.trailPaused && (force || t - rt.lastRec >= 0.0049)) {
+    const pa = Engine.positions(rt.kind, c, rt.A); rt.trails.a1.push([t, ...pa[0]]); if (pa[1]) rt.trails.a2.push([t, ...pa[1]]);
+    if (rt.B) { const pb = Engine.positions(rt.kind, c, rt.B); rt.trails.b1.push([t, ...pb[0]]); if (pb[1]) rt.trails.b2.push([t, ...pb[1]]); }
+    rt.lastRec = t;
+  }
+  if (force || t - rt.lastHist >= 0.0199) {
+    const ea = Engine.energy(rt.kind, modelA(rt.mode), c, rt.A), eb = rt.B ? Engine.energy(rt.kind, modelB(rt), c, rt.B) : null, d = rt.kind === 'double';
+    const sep = rt.B ? (d ? Math.hypot(rt.A[0] - rt.B[0], rt.A[1] - rt.B[1]) : Math.abs(rt.A[0] - rt.B[0])) : NaN;
+    rt.hist.push([t, rt.A[0], d ? rt.A[1] : NaN, d ? rt.A[2] : rt.A[1], d ? rt.A[3] : NaN, ea.T, ea.V,
+      rt.B ? rt.B[0] : NaN, rt.B && d ? rt.B[1] : NaN, rt.B ? (d ? rt.B[2] : rt.B[1]) : NaN, rt.B && d ? rt.B[3] : NaN, eb ? eb.T : NaN, eb ? eb.V : NaN, sep,
+      (ea.E - rt.E0) / Engine.energyScale(rt.kind, c)]);
+    rt.lastHist = t;
+  }
+  if (force || t - rt.lastSnap >= 1 / 60 - 1e-9) {
+    rt.snaps.push({ t, A: rt.A.slice(), B: rt.B ? rt.B.slice() : null, tp: rt.tp });
+    if (rt.snaps.length > 7200) rt.snaps.shift(); rt.lastSnap = t;
+  }
+}
+function truncateTo(rt, t) {
+  const cut = (a) => { while (a.length && (Array.isArray(a[a.length - 1]) ? a[a.length - 1][0] : a[a.length - 1]) > t + 1e-9) a.pop(); };
+  Object.values(rt.trails).forEach(cut); cut(rt.hist); cut(rt.zc);
+}
+/* ---------- fixed-timestep physics (independent of display frame rate) ---------- */
+function advance(rt, n) {
+  const c = cfg[rt.mode], hh = c.h, mA = modelA(rt.mode);
+  for (let i = 0; i < n; i++) {
+    rt.prevA = rt.A; rt.prevB = rt.B;
+    const nA = Engine.step(rt.kind, mA, c, rt.A, hh), nB = rt.B ? Engine.step(rt.kind, modelB(rt), c, rt.B, hh) : null;
+    if (!Engine.finite(nA) || (nB && !Engine.finite(nB))) { rt.running = false; rt.warn = 'Numerical instability detected — simulation stopped at the last valid state. Try a smaller time step.'; restoreLast(rt); return false; }
+    if (rt.kind === 'single') {
+      const o = rt.A[0], nn = nA[0];
+      if (o < 0 && nn >= 0) rt.zc.push(rt.t + hh * (-o) / (nn - o));      // upward zero crossing (interpolated)
+      if (rt.A[1] * nA[1] < 0) rt.tp++;                                    // turning point
+    }
+    rt.A = nA; rt.B = nB; rt.t += hh; record(rt);
+  }
+  return true;
+}
+function restoreLast(rt) { const s = rt.snaps[rt.snaps.length - 1]; if (s) { rt.A = s.A.slice(); rt.B = s.B ? s.B.slice() : null; rt.t = s.t; truncateTo(rt, s.t); rt.prevA = rt.A; rt.prevB = rt.B; } }
+function stepForward(rt) { advance(rt, Math.max(1, Math.round(1 / 60 / cfg[rt.mode].h))); }
+function stepBack(rt) {
+  const target = rt.t - 1 / 60 - 1e-9; let i = rt.snaps.length - 1;
+  while (i >= 0 && rt.snaps[i].t > target) i--;
+  if (i < 0) return false;
+  const s = rt.snaps[i]; rt.snaps.length = i + 1; rt.A = s.A.slice(); rt.B = s.B ? s.B.slice() : null; rt.t = s.t; rt.tp = s.tp;
+  rt.prevA = rt.A; rt.prevB = rt.B; truncateTo(rt, s.t); rt.lastRec = rt.lastHist = rt.lastSnap = s.t; rt.acc = 0; return true;
+}
+function resetRT(mode) { const old = RT[mode], n = newRT(mode); n.trailPaused = false; RT[mode] = n; if (old) n.pred = null; return n; }
+
+/* ---------- derived quantities ---------- */
+function derived(rt) {
+  const c = cfg[rt.mode], d = rt.kind === 'double', mA = modelA(rt.mode), y = rt.A;
+  const e = Engine.energy(rt.kind, mA, c, y), a = Engine.accel(rt.kind, mA, c, y), P = Engine.positions(rt.kind, c, y);
+  const o = { e, a, P, drift: (e.E - rt.E0) / Engine.energyScale(rt.kind, c) };
+  if (rt.B) {
+    o.eB = Engine.energy(rt.kind, modelB(rt), c, rt.B); o.PB = Engine.positions(rt.kind, c, rt.B);
+    o.sep = d ? Math.hypot(y[0] - rt.B[0], y[1] - rt.B[1]) : Math.abs(y[0] - rt.B[0]);
+    o.sepXY = d ? Math.hypot(P[1][0] - o.PB[1][0], P[1][1] - o.PB[1][1]) : Math.hypot(P[0][0] - o.PB[0][0], P[0][1] - o.PB[0][1]);
+  }
+  if (!d) {
+    const amp = Math.max(Math.abs(rt.init.y[0]), 1e-9);
+    o.T0 = Engine.periodSmall(c.L1, c.g); o.Tex = Engine.periodExact(c.L1, c.g, amp);
+    o.Tmeas = rt.zc.length >= 2 ? (rt.zc[rt.zc.length - 1] - rt.zc[0]) / (rt.zc.length - 1) : null;
+    o.osc = Math.floor(rt.tp / 2);
+  }
+  return o;
+}
+
+/* ============================ STAGE RENDERING (3D-inspired canvas) ============================ */
+const stage = $('#stage'), sx = stage.getContext('2d');
+let SW = 0, SH = 0, DPR = 1;
+const COL = { g: [95, 224, 138], b: [90, 169, 255], gB: [190, 245, 208], bB: [190, 220, 255] };
+const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+function fitStage() {
+  const r = stage.getBoundingClientRect(); DPR = Math.min(devicePixelRatio || 1, 2);
+  SW = r.width; SH = r.height; stage.width = Math.round(SW * DPR); stage.height = Math.round(SH * DPR); sx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+function cam(rt) {
+  const c = cfg[rt.mode], R = rt.kind === 'double' ? c.L1 + c.L2 : c.L1, phi = view.yaw * D2R, kp = 0.22 / R;
+  const scale = (Math.min(SW * 0.44, SH * 0.46) / R) * view.zoom, cx = SW / 2, cy = SH * (rt.kind === 'double' ? 0.5 : 0.36);
+  const P = (x, y) => { const z = x * Math.sin(phi), s = 1 / (1 - z * kp); return [cx + x * Math.cos(phi) * scale * s, cy - y * scale * s, s]; };
+  return { P, scale, cx, cy, R };
+}
+function bobRadius(m, s, scale, R) { return (7 + 5 * Math.cbrt(m)) * s * Math.max(0.7, Math.min(1.5, scale * R / 260)); }
+function drawRod(a, b, s) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len, w = 3.6 * s, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+  sx.save(); sx.lineCap = 'round';
+  sx.strokeStyle = 'rgba(0,0,0,.45)'; sx.lineWidth = w + 5; sx.beginPath(); sx.moveTo(a[0] + 4, a[1] + 6); sx.lineTo(b[0] + 4, b[1] + 6); sx.stroke();
+  const gr = sx.createLinearGradient(mx + nx * w, my + ny * w, mx - nx * w, my - ny * w);
+  gr.addColorStop(0, '#3b3b3b'); gr.addColorStop(.3, '#f1f1f1'); gr.addColorStop(.55, '#a9a9a9'); gr.addColorStop(1, '#2e2e2e');
+  sx.strokeStyle = gr; sx.lineWidth = w; sx.beginPath(); sx.moveTo(a[0], a[1]); sx.lineTo(b[0], b[1]); sx.stroke(); sx.restore();
+}
+function drawBob(p, r, col, opt = {}) {
+  sx.save(); const a = opt.ghost ? 0.55 : 1; sx.globalAlpha = a;
+  sx.fillStyle = 'rgba(0,0,0,.4)'; sx.beginPath(); sx.ellipse(p[0] + r * .35, p[1] + r * .55, r * 1.05, r * .9, 0, 0, 7); sx.fill();
+  if (!opt.ghost) { sx.shadowColor = rgb(col, .35); sx.shadowBlur = r * 1.1; }
+  const g = sx.createRadialGradient(p[0] - r * .38, p[1] - r * .42, r * .08, p[0], p[1], r);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(.22, rgb(opt.light || col, 1)); g.addColorStop(.68, rgb(col.map((v) => v * .62 | 0), 1)); g.addColorStop(1, rgb(col.map((v) => v * .22 | 0), 1));
+  sx.fillStyle = g; sx.beginPath(); sx.arc(p[0], p[1], r, 0, 7); sx.fill(); sx.shadowBlur = 0;
+  sx.fillStyle = 'rgba(255,255,255,.5)'; sx.beginPath(); sx.ellipse(p[0] - r * .35, p[1] - r * .42, r * .22, r * .13, -.6, 0, 7); sx.fill();
+  if (opt.ghost) { sx.strokeStyle = rgb(col, .9); sx.lineWidth = 1.2; sx.setLineDash([3, 3]); sx.beginPath(); sx.arc(p[0], p[1], r + 2, 0, 7); sx.stroke(); }
+  if (opt.hover) { sx.globalAlpha = 1; sx.strokeStyle = 'rgba(255,255,255,.75)'; sx.lineWidth = 1.6; sx.beginPath(); sx.arc(p[0], p[1], r + 5, 0, 7); sx.stroke(); }
+  sx.restore();
+}
+function drawTrail(pts, tNow, c, col, hollow) {
+  if (!pts.length) return;
+  const dur = view.trDur; let lo = 0, hi = pts.length - 1;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (pts[mid][0] < tNow - dur) lo = mid + 1; else hi = mid; }
+  const n = pts.length - lo; if (n < 2) return; const stp = Math.max(1, Math.ceil(n / 7000)), B = 6, buckets = Array.from({ length: B }, () => []);
+  const gap = hollow ? 9 : 7;                       // pixel spacing between dots -> a dotted line
+  let prev = c.P(pts[lo][1], pts[lo][2]), carry = 0;
+  for (let i = lo + stp; i < pts.length + stp; i += stp) {
+    const k = Math.min(i, pts.length - 1), q = c.P(pts[k][1], pts[k][2]), dx = q[0] - prev[0], dy = q[1] - prev[1], seg = Math.hypot(dx, dy);
+    if (seg > 0) {
+      let d = gap - carry;
+      while (d <= seg) {
+        const f = d / seg, age = clamp((tNow - pts[k][0]) / dur, 0, 1), a = Math.pow(1 - age, 1.25), b = Math.min(B - 1, Math.floor(a * B));
+        buckets[b].push([prev[0] + dx * f, prev[1] + dy * f]); d += gap;
+      }
+      carry = seg - (d - gap);
+    }
+    prev = q; if (k === pts.length - 1) break;
+  }
+  sx.save();
+  for (let b = 0; b < B; b++) {
+    const arr = buckets[b]; if (!arr.length) continue; const a = Math.min(1, ((b + 0.6) / B) * view.trOp * view.trInt * 1.15);
+    sx.fillStyle = rgb(col, a * 0.14); sx.beginPath(); for (const q of arr) { sx.moveTo(q[0] + 3.6, q[1]); sx.arc(q[0], q[1], 3.6, 0, 7); } sx.fill();
+    sx.fillStyle = rgb(col, a); sx.beginPath(); const r = hollow ? 1.25 : 1.7; for (const q of arr) { sx.moveTo(q[0] + r, q[1]); sx.arc(q[0], q[1], r, 0, 7); } sx.fill();
+  }
+  sx.restore();
+}
+function drawPred(rt, c) {
+  const pr = rt.pred; if (!pr || !view.showPred) return;
+  const line = (pts, idx, col, dash) => {
+    sx.save(); sx.setLineDash(dash); sx.lineWidth = 1.7; sx.strokeStyle = rgb(col, view.prOp); sx.shadowColor = rgb(col, .5); sx.shadowBlur = 5; sx.beginPath();
+    pts.forEach((p, i) => { const q = c.P(p.P[idx][0], p.P[idx][1]); i ? sx.lineTo(q[0], q[1]) : sx.moveTo(q[0], q[1]); }); sx.stroke(); sx.restore();
+    const last = pts[pts.length - 1], q = c.P(last.P[idx][0], last.P[idx][1]);          // horizon marker
+    sx.save(); sx.strokeStyle = rgb(col, .95); sx.lineWidth = 1.5; sx.beginPath(); sx.arc(q[0], q[1], 7, 0, 7); sx.moveTo(q[0] - 11, q[1]); sx.lineTo(q[0] + 11, q[1]); sx.moveTo(q[0], q[1] - 11); sx.lineTo(q[0], q[1] + 11); sx.stroke();
+    if (idx === pts[0].P.length - 1) { sx.fillStyle = 'rgba(240,240,240,.9)'; sx.font = '11px Inter,sans-serif'; sx.fillText(`t + ${fmt(pr.horizon, 0)} s`, q[0] + 12, q[1] - 10); } sx.restore();
+  };
+  line(pr.main, 0, COL.g, [7, 6]); if (rt.kind === 'double') line(pr.main, 1, COL.b, [7, 6]);
+  if (pr.pert && view.cmpPert) { line(pr.pert, 0, COL.gB, [2, 5]); if (rt.kind === 'double') line(pr.pert, 1, COL.bB, [2, 5]); }
+}
+let hover = null, drag = null;
+function lerpState(a, b, al) { return a.map((v, i) => v + (b[i] - v) * al); }
+function renderStage(rt) {
+  sx.clearRect(0, 0, SW, SH);
+  const bg = sx.createRadialGradient(SW / 2, SH * .42, 20, SW / 2, SH * .5, Math.max(SW, SH) * .75); bg.addColorStop(0, '#1a1a1a'); bg.addColorStop(.55, '#0d0d0d'); bg.addColorStop(1, '#050505');
+  sx.fillStyle = bg; sx.fillRect(0, 0, SW, SH);
+  const c = cam(rt), cf = cfg[rt.mode];
+  // faint depth floor
+  sx.save(); sx.strokeStyle = 'rgba(255,255,255,.035)'; sx.lineWidth = 1; for (let i = -6; i <= 6; i++) { const q1 = c.P(i * c.R / 5, -c.R * 1.15), q2 = c.P(i * c.R / 5, c.R * 1.15); sx.beginPath(); sx.moveTo(q1[0], q1[1]); sx.lineTo(q2[0], q2[1]); sx.stroke(); } sx.restore();
+  const al = rt.running && !drag ? clamp(rt.acc / cf.h, 0, 1) : 0, yA = al ? lerpState(rt.prevA, rt.A, al) : rt.A, yB = rt.B ? (al ? lerpState(rt.prevB, rt.B, al) : rt.B) : null;
+  const tNow = rt.t;
+  if (view.showHist) { drawTrail(rt.trails.a1, tNow, c, COL.g); if (rt.kind === 'double') drawTrail(rt.trails.a2, tNow, c, COL.b);
+    if (rt.B && (rt.kind !== 'double' || cf.showB)) { drawTrail(rt.trails.b1, tNow, c, COL.gB, true); if (rt.kind === 'double') drawTrail(rt.trails.b2, tNow, c, COL.bB, true); } }
+  drawPred(rt, c);
+  const piv = c.P(0, 0), drawSys = (y, ghost) => {
+    const P = Engine.positions(rt.kind, cf, y), p1 = c.P(P[0][0], P[0][1]), p2 = P[1] ? c.P(P[1][0], P[1][1]) : null;
+    sx.save(); sx.globalAlpha = ghost ? 0.5 : 1; drawRod(piv, p1, piv[2]); if (p2) drawRod(p1, p2, p1[2]); sx.restore();
+    if (p2) { const r2 = bobRadius(cf.m2, p2[2], c.scale, c.R); drawBob(p2, r2, ghost ? COL.bB : COL.b, { ghost, hover: !ghost && (hover === 'b2' || drag?.which === 'b2'), light: [180, 215, 255] }); }
+    const r1 = bobRadius(cf.m1, p1[2], c.scale, c.R); drawBob(p1, r1, ghost ? COL.gB : COL.g, { ghost, hover: !ghost && (hover === 'b1' || drag?.which === 'b1'), light: [170, 245, 195] });
+    if (!ghost) { rt._hit = { b1: { p: p1, r: r1 }, b2: p2 ? { p: p2, r: bobRadius(cf.m2, p2[2], c.scale, c.R) } : null }; }
+  };
+  if (yB && (rt.kind !== 'double' || cf.showB)) drawSys(yB, true);
+  drawSys(yA, false);
+  // pivot / mount
+  sx.save(); const mg = sx.createLinearGradient(piv[0] - 26, 0, piv[0] + 26, 0); mg.addColorStop(0, '#3a3a3a'); mg.addColorStop(.4, '#e9e9e9'); mg.addColorStop(1, '#2a2a2a');
+  sx.fillStyle = mg; sx.beginPath(); sx.roundRect(piv[0] - 26, piv[1] - 18, 52, 9, 3); sx.fill();
+  const pg = sx.createRadialGradient(piv[0] - 2, piv[1] - 3, 1, piv[0], piv[1], 8); pg.addColorStop(0, '#fff'); pg.addColorStop(.5, '#aaa'); pg.addColorStop(1, '#444');
+  sx.fillStyle = pg; sx.beginPath(); sx.arc(piv[0], piv[1], 7, 0, 7); sx.fill(); sx.restore();
+  if (drag) {           // live read-out while dragging
+    const ang = (drag.which === 'b2' ? yA[1] : yA[0]), txt = `θ${rt.kind === 'double' ? (drag.which === 'b2' ? '₂' : '₁') : ''} = ${fmt(ang * R2D, 1)}°` + (view.dragMode === 'throw' ? `   ω = ${fmt(drag.omega || 0, 2)} rad/s` : '');
+    sx.fillStyle = 'rgba(20,20,20,.85)'; sx.strokeStyle = 'rgba(255,255,255,.2)'; const w = sx.measureText(txt).width + 24; sx.beginPath(); sx.roundRect(12, SH - 52, w + 20, 26, 8); sx.fill(); sx.stroke();
+    sx.fillStyle = '#eee'; sx.font = '12px Inter,sans-serif'; sx.fillText(txt, 24, SH - 35);
+  }
+}
+/* ============================ MOUSE / TOUCH MANIPULATION ============================ */
+function angleFrom(rt, center, L, ptr) {         // angle on the constrained circle whose projection is nearest the pointer
+  const c = cam(rt); let best = 0, bd = 1e18;
+  for (let k = 0; k < 360; k += 2) { const a = k * D2R, q = c.P(center[0] + L * Math.sin(a), center[1] - L * Math.cos(a)), d = (q[0] - ptr[0]) ** 2 + (q[1] - ptr[1]) ** 2; if (d < bd) { bd = d; best = a; } }
+  let lo = best - 2 * D2R, hi = best + 2 * D2R;
+  for (let i = 0; i < 24; i++) { const m1 = lo + (hi - lo) / 3, m2 = hi - (hi - lo) / 3; const f = (a) => { const q = c.P(center[0] + L * Math.sin(a), center[1] - L * Math.cos(a)); return (q[0] - ptr[0]) ** 2 + (q[1] - ptr[1]) ** 2; }; f(m1) < f(m2) ? hi = m2 : lo = m1; }
+  return (lo + hi) / 2;
+}
+const ptrPos = (e) => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+function pickBob(rt, p) {
+  const H = rt._hit; if (!H) return null; let best = null, bd = 1e9;
+  for (const k of ['b2', 'b1']) { const b = H[k]; if (!b) continue; const d = Math.hypot(b.p[0] - p[0], b.p[1] - p[1]); if (d <= b.r + 9 && d < bd) { bd = d; best = k; } }
+  return best;
+}
+function applyDrag(rt, which, ptr) {
+  const c = cfg[rt.mode], y = rt.A;
+  if (which === 'b1') { const a = angleFrom(rt, [0, 0], c.L1, ptr); y[0] += Engine.wrapPi(a - y[0]); return y[0]; }
+  const p1 = Engine.positions(rt.kind, c, y)[0], a = angleFrom(rt, p1, c.L2, ptr); y[1] += Engine.wrapPi(a - y[1]); return y[1];
+}
+stage.addEventListener('pointermove', (e) => {
+  const rt = cur(), p = ptrPos(e);
+  if (drag) {
+    const ang = applyDrag(rt, drag.which, p), now = performance.now(); drag.samples.push([now, ang]); while (drag.samples.length > 2 && now - drag.samples[0][0] > 110) drag.samples.shift();
+    const s0 = drag.samples[0], s1 = drag.samples[drag.samples.length - 1]; drag.omega = s1[0] > s0[0] ? clamp((s1[1] - s0[1]) / ((s1[0] - s0[0]) / 1000), -30, 30) : 0;
+    if (rt.B) syncTwin(rt); rt.prevA = rt.A.slice(); rt.prevB = rt.B ? rt.B.slice() : null; $('#throwOut').textContent = view.dragMode === 'throw' ? `Release velocity ω = ${fmt(drag.omega, 2)} rad/s` : 'Position only: ω will be set to 0 on release.';
+    refreshDash(true); return;
+  }
+  const k = pickBob(rt, p); if (k !== hover) { hover = k; stage.style.cursor = k ? 'grab' : 'default'; }
+});
+stage.addEventListener('pointerdown', (e) => {
+  const rt = cur(), k = pickBob(rt, ptrPos(e)); if (!k) return;
+  stage.setPointerCapture(e.pointerId); drag = { which: k, samples: [[performance.now(), k === 'b2' ? rt.A[1] : rt.A[0]]], omega: 0, wasRunning: rt.running };
+  stage.style.cursor = 'grabbing'; e.preventDefault();
+});
+function endDrag() {
+  if (!drag) return; const rt = cur(), idx = drag.which === 'b2' ? 3 : (rt.kind === 'double' ? 2 : 1);
+  if (rt.kind === 'double') { rt.A[2] = 0; rt.A[3] = 0; } else rt.A[1] = 0;
+  if (view.dragMode === 'throw') rt.A[idx] = drag.omega || 0;
+  const c = cfg[rt.mode]; c.t1 = rt.A[0]; c.w1 = rt.A[rt.kind === 'double' ? 2 : 1]; if (rt.kind === 'double') { c.t2 = rt.A[1]; c.w2 = rt.A[3]; }
+  if (rt.B) syncTwin(rt);
+  rt.prevA = rt.A.slice(); rt.prevB = rt.B ? rt.B.slice() : null; rebaseEnergy(rt); rt.segT0 = rt.t; rt.init = { y: rt.A.slice(), eps: c.eps, model: c.model }; rt.snaps = []; rt.lastSnap = -1; rt.zc = []; rt.tp = 0;
+  record(rt, true); rt.acc = 0; drag = null; stage.style.cursor = hover ? 'grab' : 'default'; syncControls(); refreshDash(true);
+  toast(view.dragMode === 'throw' ? 'Released with impulse' : 'New initial state set');
+}
+['pointerup', 'pointercancel'].forEach((ev) => stage.addEventListener(ev, endDrag));
+function syncTwin(rt) { const c = cfg[rt.mode]; if (rt.kind === 'double') { rt.B = rt.A.slice(); rt.B[0] += c.eps; } else if (c.model === 'both') rt.B = rt.A.slice(); }
+stage.addEventListener('wheel', (e) => { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); view.zoom = clamp(view.zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08), 0.5, 2.5); }, { passive: false });
+
+/* ============================ SIDEBAR CONTROLS ============================ */
+const CTL = {
+  dumb: { init: [
+      { k: 't1', label: 'Starting angle', u: '°', conv: R2D, min: 5, max: 80, step: 1 }],
+    param: [
+      { k: 'L1', label: 'Pendulum length', u: 'm', min: 0.2, max: 3, step: 0.05 },
+      { k: 'g', label: 'Gravity', u: 'm/s²', min: 1, max: 25, step: 0.1, preset: [['Earth', 9.81], ['Moon', 1.62], ['Mars', 3.71], ['Jupiter', 24.79]] }] },
+  single: { init: [
+      { k: 't1', label: 'Initial angle θ₀', u: '°', conv: R2D, min: -170, max: 170, step: 1 },
+      { k: 'w1', label: 'Initial angular velocity ω₀', u: 'rad/s', min: -10, max: 10, step: 0.1 }],
+    param: [
+      { k: 'L1', label: 'Length L', u: 'm', min: 0.1, max: 5, step: 0.05 },
+      { k: 'm1', label: 'Mass m', u: 'kg', min: 0.1, max: 10, step: 0.1 },
+      { k: 'g', label: 'Gravity g', u: 'm/s²', min: 1, max: 25, step: 0.01 },
+      { k: 'model', label: 'Model', select: [['exact', 'Exact nonlinear (sin θ)'], ['shm', 'SHM approximation (θ)'], ['both', 'Compare both']] },
+      { k: 'h', label: 'Time step h', u: 's', min: 0.0005, max: 0.02, step: 0.0005 }] },
+  chaos: { init: [
+      { k: 't1', label: 'θ₁', u: '°', conv: R2D, min: -180, max: 180, step: 0.5 }, { k: 't2', label: 'θ₂', u: '°', conv: R2D, min: -180, max: 180, step: 0.5 },
+      { k: 'w1', label: 'ω₁', u: 'rad/s', min: -10, max: 10, step: 0.1 }, { k: 'w2', label: 'ω₂', u: 'rad/s', min: -10, max: 10, step: 0.1 },
+      { k: 'eps', label: 'Perturbation of twin (Δθ₁)', u: 'mrad', conv: 1000, min: 0, max: 200, step: 0.1, number: true }],
+    param: [
+      { k: 'L1', label: 'Rod length L₁', u: 'm', min: 0.2, max: 2, step: 0.05 }, { k: 'L2', label: 'Rod length L₂', u: 'm', min: 0.2, max: 2, step: 0.05 },
+      { k: 'm1', label: 'Mass m₁', u: 'kg', min: 0.1, max: 5, step: 0.1 }, { k: 'm2', label: 'Mass m₂', u: 'kg', min: 0.1, max: 5, step: 0.1 },
+      { k: 'g', label: 'Gravity g', u: 'm/s²', min: 1, max: 25, step: 0.01 },
+      { k: 'h', label: 'Numerical time step h (RK4)', u: 's', min: 0.0005, max: 0.02, step: 0.0005 },
+      { k: 'showB', label: 'Show the perturbed twin', check: true }] },
+};
+function ctlRow(def, kind) {
+  const c = cfg[activeMode], id = `c_${def.k}`, conv = def.conv || 1;
+  if (def.select) {
+    const w = h(`<div class="ctl"><label for="${id}">${def.label}</label><span></span></div>`); const s = h(`<select class="field" id="${id}" style="grid-column:1/-1">${def.select.map((o) => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select>`);
+    s.value = c[def.k]; s.onchange = () => { c[def.k] = s.value; restartRun(); }; w.appendChild(s); return w;
+  }
+  if (def.check) { const w = h(`<label class="chk"><input type="checkbox" id="${id}"> ${def.label}</label>`); const i = $('input', w); i.checked = c[def.k]; i.onchange = () => { c[def.k] = i.checked; }; return w; }
+  const w = h(`<div class="ctl"><label for="${id}n">${def.label}</label><div class="val"><input type="number" id="${id}n" min="${def.min}" max="${def.max}" step="${def.step}"><span class="u">${def.u || ''}</span></div>${def.number ? '' : `<input type="range" id="${id}" min="${def.min}" max="${def.max}" step="${def.step}" aria-label="${def.label}">`}</div>`);
+  const n = $('input[type=number]', w), r = $('input[type=range]', w), show = () => { const v = +(c[def.k] * conv).toPrecision(6); n.value = v; if (r) r.value = v; };
+  const set = (v) => {
+    if (!Number.isFinite(v)) return show(); v = clamp(v, def.min, def.max); c[def.k] = v / conv; show();
+    if (kind === 'init') restartRun(); else { rebaseEnergy(cur()); }
+  };
+  n.onchange = () => set(parseFloat(n.value)); if (r) r.oninput = () => set(parseFloat(r.value));
+  w._show = show; show();
+  if (def.preset) { const row = h(`<div class="row" style="grid-column:1/-1;margin-top:4px">${def.preset.map((p) => `<button type="button" class="btn sm">${p[0]}</button>`).join('')}</div>`); $$('button', row).forEach((b, i) => b.onclick = () => { c[def.k] = def.preset[i][1]; show(); rebaseEnergy(cur()); }); w.appendChild(row); }
+  return w;
+}
+function buildControls() {
+  const ci = $('#ctlInit'), cp = $('#ctlParam'); ci.replaceChildren(); cp.replaceChildren();
+  CTL[activeMode].init.forEach((d) => ci.appendChild(ctlRow(d, 'init'))); CTL[activeMode].param.forEach((d) => cp.appendChild(ctlRow(d, 'param')));
+  $('#cardParam').style.display = '';
+  $('#initTitle').textContent = activeMode === 'dumb' ? 'Set up the pendulum' : 'Initial conditions';
+}
+function syncControls() { $$('#ctlInit .ctl, #ctlParam .ctl').forEach((w) => w._show && w._show()); }
+function restartRun() { const rt = RT[activeMode]; const wasRun = rt.running; const n = resetRT(activeMode); n.pred = null; n.running = false; updateRunBtn(); refreshDash(true); }
+
+/* ============================ CHARTS ============================ */
+const chartEl = $('#chart'), cx2 = chartEl.getContext('2d'); let gTab = 'angles';
+const GT = {
+  dumb: ['angles', 'energy', 'phase'], single: ['angles', 'energy', 'phase', 'drift'], chaos: ['angles', 'energy', 'phase', 'sep', 'drift'],
+};
+const GL = { angles: 'Angles', energy: 'Energy', phase: 'Phase space', sep: 'Separation', drift: 'Energy drift' };
+function buildTabs() {
+  const t = $('#gTabs'); t.replaceChildren(); if (!GT[activeMode].includes(gTab)) gTab = 'angles';
+  GT[activeMode].forEach((k) => { const b = h(`<button type="button" role="tab" aria-selected="${k === gTab}">${GL[k]}</button>`); b.onclick = () => { gTab = k; buildTabs(); drawChart(); }; t.appendChild(b); });
+}
+function chartSeries(rt) {
+  const H = rt.hist, d = rt.kind === 'double', col = (i) => H.map((r) => [r[0], r[i]]), two = rt.B && (d || true);
+  switch (gTab) {
+    case 'angles': { const s = [{ n: d ? 'θ₁' : 'θ', c: COL.g, d: col(1) }]; if (d) s.push({ n: 'θ₂', c: COL.b, d: col(2) }); if (rt.B && (!d || cfg[rt.mode].showB)) { s.push({ n: d ? 'θ₁ twin' : 'θ SHM', c: COL.gB, d: col(7), dash: 1 }); if (d) s.push({ n: 'θ₂ twin', c: COL.bB, d: col(8), dash: 1 }); } return { s, x: 't (s)', y: 'angle (rad)' }; }
+    case 'energy': return { s: [{ n: 'Kinetic', c: [240, 200, 120], d: col(5) }, { n: 'Potential', c: [150, 150, 255], d: col(6) }, { n: 'Total', c: [235, 235, 235], d: H.map((r) => [r[0], r[5] + r[6]]) }], x: 't (s)', y: 'energy (J)' };
+    case 'phase': { const wr = (a) => Engine.wrapPi(a); const s = [{ n: d ? 'θ₁–ω₁' : 'θ–ω', c: COL.g, pts: 1, d: H.map((r) => [wr(r[1]), r[3]]) }]; if (d) s.push({ n: 'θ₂–ω₂', c: COL.b, pts: 1, d: H.map((r) => [wr(r[2]), r[4]]) }); return { s, x: 'θ (rad, wrapped)', y: 'ω (rad/s)' }; }
+    case 'sep': return { s: [{ n: 'Δθ = √(Δθ₁²+Δθ₂²)', c: [235, 235, 235], d: H.map((r) => [r[0], r[13]]) }], x: 't (s)', y: 'angular separation (rad), log', log: true };
+    case 'drift': return { s: [{ n: 'ΔE / scale', c: [235, 235, 235], d: col(14) }], x: 't (s)', y: 'energy drift (relative)' };
+  }
+}
+function drawChart() {
+  const rt = cur(), dpr = Math.min(devicePixelRatio || 1, 2), r = chartEl.getBoundingClientRect(); if (r.width < 10) return;
+  chartEl.width = r.width * dpr; chartEl.height = r.height * dpr; const c = cx2; c.setTransform(dpr, 0, 0, dpr, 0, 0); const W = r.width, Hh = r.height; c.clearRect(0, 0, W, Hh);
+  const spec = chartSeries(rt), m = { l: 52, r: 10, t: 10, b: 34 };
+  let xs = [], ys = []; spec.s.forEach((s) => s.d.forEach((p) => { if (Number.isFinite(p[0]) && Number.isFinite(p[1])) { xs.push(p[0]); ys.push(spec.log ? Math.log10(Math.max(p[1], 1e-12)) : p[1]); } }));
+  if (xs.length < 2) { c.fillStyle = '#777'; c.font = '12px Inter,sans-serif'; c.fillText('Press Start to record data', 16, 30); return; }
+  let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); if (x1 - x0 < 1e-9) x1 = x0 + 1; if (y1 - y0 < 1e-9) { y0 -= 0.5; y1 += 0.5; } const py = (y1 - y0) * 0.08; y0 -= py; y1 += py;
+  const X = (v) => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r), Y = (v) => Hh - m.b - (v - y0) / (y1 - y0) * (Hh - m.t - m.b);
+  c.strokeStyle = 'rgba(255,255,255,.07)'; c.fillStyle = '#8a8a8a'; c.font = '10.5px Inter,sans-serif'; c.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) { const v = y0 + (y1 - y0) * i / 4, yy = Y(v); c.beginPath(); c.moveTo(m.l, yy); c.lineTo(W - m.r, yy); c.stroke(); c.textAlign = 'right'; c.fillText(spec.log ? '1e' + v.toFixed(1) : fmt(v, 2), m.l - 5, yy + 3); }
+  for (let i = 0; i <= 4; i++) { const v = x0 + (x1 - x0) * i / 4, xx = X(v); c.textAlign = 'center'; c.fillText(fmt(v, 1), xx, Hh - m.b + 14); }
+  c.fillStyle = '#777'; c.textAlign = 'center'; c.fillText(spec.x, (W + m.l) / 2, Hh - 4); c.save(); c.translate(11, (Hh - m.b) / 2); c.rotate(-Math.PI / 2); c.fillText(spec.y, 0, 0); c.restore();
+  const stp = Math.max(1, Math.ceil(spec.s[0].d.length / 900));
+  spec.s.forEach((s) => {
+    c.strokeStyle = rgb(s.c, 1); c.fillStyle = rgb(s.c, .8); c.lineWidth = 1.4; c.setLineDash(s.dash ? [4, 3] : []);
+    if (s.pts) { c.beginPath(); for (let i = 0; i < s.d.length; i += stp) { const p = s.d[i]; if (!Number.isFinite(p[1])) continue; c.moveTo(X(p[0]) + 1, Y(p[1])); c.arc(X(p[0]), Y(p[1]), 1, 0, 7); } c.fill(); }
+    else { c.beginPath(); let st = false; for (let i = 0; i < s.d.length; i += stp) { const p = s.d[i]; if (!Number.isFinite(p[1])) continue; const yv = spec.log ? Math.log10(Math.max(p[1], 1e-12)) : p[1]; st ? c.lineTo(X(p[0]), Y(yv)) : c.moveTo(X(p[0]), Y(yv)); st = true; } c.stroke(); }
+  });
+  c.setLineDash([]); let lx = m.l + 6; c.textAlign = 'left'; c.font = '11px Inter,sans-serif'; spec.s.forEach((s) => { c.fillStyle = rgb(s.c, 1); c.fillRect(lx, 12, 10, 3); c.fillStyle = '#bbb'; c.fillText(s.n, lx + 14, 17); lx += 24 + c.measureText(s.n).width; });
+  $('#chartNote').textContent = gTab === 'sep' ? 'Exponential growth appears as a straight line until the separation saturates at the size of the motion.' : gTab === 'drift' ? 'RK4 is not exactly energy-conserving; drift shrinks rapidly as h decreases.' : '';
+}
+
+/* ============================ DASHBOARD (values, readouts) ============================ */
+function refreshDash(full) {
+  const rt = cur(), c = cfg[rt.mode], D = derived(rt), d = rt.kind === 'double', rows = [];
+  const R = (k, v, u = '') => rows.push(`<tr><td>${k}</td><td>${v}${u ? ' ' + u : ''}</td></tr>`), ang = (a) => `${fmt(a, 4)} rad (${fmt(a * R2D, 2)}°)`;
+  R('Sim time', clock(rt.t));
+  if (rt.mode === 'dumb') { R('Swings completed', D.osc); R('Angle now', fmt(Engine.wrapPi(rt.A[0]) * R2D, 1), '°'); }
+  else {
+    R(d ? 'θ₁' : 'θ', ang(rt.A[0])); if (d) R('θ₂', ang(rt.A[1])); R(d ? 'ω₁' : 'ω', fmt(rt.A[d ? 2 : 1], 4), 'rad/s'); if (d) R('ω₂', fmt(rt.A[3], 4), 'rad/s');
+    R(d ? 'α₁' : 'α', fmt(D.a[0], 3), 'rad/s²'); if (d) R('α₂', fmt(D.a[1], 3), 'rad/s²');
+    R(d ? 'Bob 1 (x, y)' : 'Bob (x, y)', `${fmt(D.P[0][0], 3)}, ${fmt(D.P[0][1], 3)} m`); if (d) R('Bob 2 (x, y)', `${fmt(D.P[1][0], 3)}, ${fmt(D.P[1][1], 3)} m`);
+    R('Kinetic', fmt(D.e.T, 4), 'J'); R('Potential', fmt(D.e.V, 4), 'J'); R('Total', fmt(D.e.E, 5), 'J'); R('Energy drift', D.drift.toExponential(2));
+    if (D.sep !== undefined) { R('Angular separation', fmt(D.sep, 5), 'rad'); R('Bob separation', fmt(D.sepXY, 5), 'm'); }
+    if (!d) { R('Small-angle T₀', fmt(D.T0, 4), 's'); R('Exact T (θ₀)', fmt(D.Tex, 4), 's'); R('Measured T', D.Tmeas ? fmt(D.Tmeas, 4) : '—', 's'); R('Frequency 1/T₀', fmt(1 / D.T0, 4), 'Hz'); R('ω₀ = √(g/L)', fmt(Math.sqrt(c.g / c.L1), 4), 'rad/s'); }
+  }
+  $('#vals').innerHTML = rows.join('');
+  $('#sw').textContent = clock(rt.t);
+  if (activeMode === 'dumb') renderDumbInfo(D);
+  drawChart();
+  const w = $('#warn'); w.style.display = rt.warn ? 'block' : 'none'; w.textContent = rt.warn;
+}
+function updateRunBtn() { const rt = cur(), b = $('#btnRun'); b.textContent = rt.running ? 'Pause' : (rt.started ? 'Resume' : 'Start'); b.setAttribute('aria-pressed', rt.running); $('#btnBack').disabled = rt.running; $('#btnFwd').disabled = rt.running; }
+
+/* ============================ PREDICTION ============================ */
+function doPredict() {
+  const rt = cur(), c = cfg[rt.mode], d = rt.kind === 'double', hz = +$('#horizon').value, model = modelA(rt.mode);
+  const main = Engine.predict(rt.kind, model, c, rt.A.slice(), hz, c.h, 0.02), out = { at: rt.t, horizon: hz, main: main.pts, E0: main.E0 };
+  if (d) { const yp = rt.A.slice(); yp[0] += c.eps || 0.001; out.pert = Engine.predict('double', 'exact', c, yp, hz, c.h, 0.02).pts; }
+  rt.pred = out; renderPredOut(); toast(`Forecast ${hz} s ahead (separate state — live run untouched)`);
+}
+function renderPredOut() {
+  const rt = cur(), pr = rt.pred, el = $('#predOut'); if (!pr) { el.innerHTML = '<p class="note" style="margin-top:8px">Press <b>Predict trajectory</b> to forecast the motion from the current state using a separate copy of the equations.</p>'; return; }
+  const c = cfg[rt.mode], d = rt.kind === 'double', L = pr.main[pr.main.length - 1], ts = (a) => `${fmt(a, 3)} rad (${fmt(a * R2D, 1)}°)`;
+  const rows = [['Forecast made at', `t = ${fmt(pr.at, 3)} s`], ['Prediction horizon', `+${fmt(pr.horizon, 0)} s (t = ${fmt(pr.at + pr.horizon, 2)} s)`],
+    [d ? 'θ₁ at horizon' : 'θ at horizon', ts(L.y[0])]];
+  if (d) rows.push(['θ₂ at horizon', ts(L.y[1])]); rows.push([d ? 'ω₁ at horizon' : 'ω at horizon', fmt(L.y[d ? 2 : 1], 3) + ' rad/s']); if (d) rows.push(['ω₂ at horizon', fmt(L.y[3], 3) + ' rad/s']);
+  rows.push(['Position at horizon', L.P.map((p, i) => `bob ${i + 1}: (${fmt(p[0], 2)}, ${fmt(p[1], 2)}) m`).join(' · ')], ['Predicted energy', `${fmt(L.E, 5)} J (start ${fmt(pr.E0, 5)} J)`]);
+  let extra = '';
+  if (pr.pert && view.cmpPert) { const P = pr.pert[pr.pert.length - 1]; const sep = Math.hypot(L.y[0] - P.y[0], L.y[1] - P.y[1]); rows.push(['Separation, perturbed forecast', `${fmt(sep, 4)} rad after ${fmt(pr.horizon, 0)} s (started at ${fmt(c.eps, 4)} rad)`]);
+    extra = '<p class="note" style="margin-top:8px"><b>Reading this:</b> a tiny difference in the starting angle grows over time. Long-term predictions of a chaotic system become increasingly unreliable — the forecast is only as good as the initial state and the numerical method.</p>'; }
+  else if (d) extra = '<p class="note" style="margin-top:8px">Chaotic motion is deterministic but long forecasts are unreliable: tick “Compare with a perturbed forecast” to see why.</p>';
+  el.innerHTML = `<table class="vals" style="margin-top:10px">${rows.map((r) => `<tr><td>${r[0]}</td><td style="text-align:right">${r[1]}</td></tr>`).join('')}</table>${extra}`;
+}
+
+/* ============================ RUN LOOP ============================ */
+let lastNow = 0, uiT = 0, speedMul = 1, labVisible = true;
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (activeView !== 'sim' || !labVisible) { lastNow = now; return; }
+  const rt = cur(), dt = Math.min(0.05, (now - (lastNow || now)) / 1000); lastNow = now;
+  if (rt.running && !drag) {
+    rt.acc += dt * speedMul; const hh = cfg[rt.mode].h; let n = Math.floor(rt.acc / hh); n = Math.min(n, 4000); rt.acc -= n * hh; if (rt.acc > hh) rt.acc = 0;
+    if (n > 0) { rt.prevA = rt.A; rt.prevB = rt.B; if (!advance(rt, n)) { updateRunBtn(); } else if (n > 1) { /* interpolation uses the last step */ } }
+  }
+  renderStage(rt);
+  if (now - uiT > 100) { uiT = now; if (rt.running) refreshDash(); else $('#sw').textContent = clock(rt.t); }
+}
+
+/* ============================ DIALOG HELPERS ============================ */
+function openDlg(title, body, okLabel = 'Save') {
+  return new Promise((res) => {
+    const dlg = $('#dlg'), f = $('#dlgForm'); f.innerHTML = `<h3 style="margin:0">${title}</h3>${body}<div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn pri" value="ok">${okLabel}</button></div>`;
+    const done = () => { dlg.removeEventListener('close', done); res(dlg.returnValue === 'ok' ? Object.fromEntries(new FormData(f)) : null); };
+    dlg.addEventListener('close', done); dlg.returnValue = ''; dlg.showModal(); const first = $('input,textarea,select', f); first && first.focus();
+  });
+}
+const confirmDlg = async (msg) => (await openDlg('Please confirm', `<p class="note">${msg}</p>`, 'Delete')) !== null;
+
+/* ============================ OBSERVATION SCHEMA (adapts to mode) ============================ */
+const dd = (iso) => iso.slice(0, 10) + ' ' + iso.slice(11, 19);
+const KIND = (m) => MODES[m].kind;
+const COLS = {
+  single: [
+    ['id', 'ID', '', (o) => o.id], ['when', 'Recorded', '', (o) => dd(o.created)], ['experimentId', 'Experiment', '', (o) => o.experimentId], ['mode', 'Mode', '', (o) => MODES[o.mode].name],
+    ['model', 'Model', '', (o) => o.init.model === 'shm' ? 'SHM' : 'Exact'], ['L', 'L', 'm', (o) => o.params.L1], ['m', 'm', 'kg', (o) => o.params.m1], ['g', 'g', 'm/s²', (o) => o.params.g],
+    ['th0', 'θ₀ (initial)', 'rad', (o) => o.init.y[0]], ['w0', 'ω₀ (initial)', 'rad/s', (o) => o.init.y[1]], ['t', 'Sim time', 's', (o) => o.simTime],
+    ['th', 'θ', 'rad', (o) => o.state.y[0]], ['w', 'ω', 'rad/s', (o) => o.state.y[1]], ['Tm', 'T measured', 's', (o) => o.Tmeas], ['T0', 'T small-angle', 's', (o) => o.T0],
+    ['KE', 'KE', 'J', (o) => o.E.T], ['PE', 'PE', 'J', (o) => o.E.V], ['E', 'Total E', 'J', (o) => o.E.E], ['note', 'Observation', '', (o) => o.note]],
+  chaos: [
+    ['id', 'ID', '', (o) => o.id], ['when', 'Recorded', '', (o) => dd(o.created)], ['experimentId', 'Experiment', '', (o) => o.experimentId], ['t', 'Sim time', 's', (o) => o.simTime],
+    ['L1', 'L₁', 'm', (o) => o.params.L1], ['L2', 'L₂', 'm', (o) => o.params.L2], ['m1', 'm₁', 'kg', (o) => o.params.m1], ['m2', 'm₂', 'kg', (o) => o.params.m2], ['g', 'g', 'm/s²', (o) => o.params.g], ['h', 'h', 's', (o) => o.params.h],
+    ['th10', 'θ₁ initial', 'rad', (o) => o.init.y[0]], ['th20', 'θ₂ initial', 'rad', (o) => o.init.y[1]], ['w10', 'ω₁ initial', 'rad/s', (o) => o.init.y[2]], ['w20', 'ω₂ initial', 'rad/s', (o) => o.init.y[3]], ['eps', 'Δθ₁ initial (twin)', 'rad', (o) => o.init.eps],
+    ['th1', 'θ₁ (A)', 'rad', (o) => o.state.y[0]], ['th2', 'θ₂ (A)', 'rad', (o) => o.state.y[1]], ['w1', 'ω₁ (A)', 'rad/s', (o) => o.state.y[2]], ['w2', 'ω₂ (A)', 'rad/s', (o) => o.state.y[3]],
+    ['th1B', 'θ₁ (B)', 'rad', (o) => o.state.B[0]], ['th2B', 'θ₂ (B)', 'rad', (o) => o.state.B[1]], ['sep', 'Angular separation', 'rad', (o) => o.sep], ['sepXY', 'Bob-2 separation', 'm', (o) => o.sepXY],
+    ['KE', 'KE (A)', 'J', (o) => o.E.T], ['PE', 'PE (A)', 'J', (o) => o.E.V], ['E', 'Total E (A)', 'J', (o) => o.E.E], ['drift', 'Energy drift', '', (o) => o.E.drift], ['note', 'Observation', '', (o) => o.note]],
+};
+const colsFor = (mode) => (KIND(mode) === 'double' ? COLS.chaos : COLS.single);
+async function captureObs(note = '') {
+  const rt = cur(), c = cfg[rt.mode], D = derived(rt), d = rt.kind === 'double';
+  if (!rt.expId) rt.expId = await autoExperiment(rt);
+  const o = { id: await DB.nextId('OBS'), mode: rt.mode, created: new Date().toISOString(), experimentId: rt.expId, simTime: rt.t, segT0: rt.segT0,
+    params: JSON.parse(JSON.stringify(c)), init: { y: rt.init.y.slice(), eps: rt.init.eps, model: rt.init.model }, state: { y: rt.A.slice(), B: rt.B ? rt.B.slice() : null },
+    E: { T: D.e.T, V: D.e.V, E: D.e.E, drift: D.drift }, sep: D.sep ?? null, sepXY: D.sepXY ?? null, Tmeas: D.Tmeas ?? null, T0: D.T0 ?? null, note, history: [] };
+  delete o.params.showB; await DB.put('observations', o); toast(`Captured ${o.id}`); if (activeView === 'obs') renderObs(); return o;
+}
+async function autoExperiment(rt) {
+  const id = await DB.nextId('EXP'), c = cfg[rt.mode]; const e = { id, name: `${MODES[rt.mode].name} run`, mode: rt.mode, created: new Date().toISOString(), cfg: JSON.parse(JSON.stringify(c)), init: { y: rt.init.y.slice(), eps: rt.init.eps }, note: 'Created automatically from the first capture of this run.' };
+  await DB.put('experiments', e); return id;
+}
+async function saveExperiment() {
+  const rt = cur(), r = await openDlg('Save experiment', `<label>Name<input class="field" name="name" required value="${esc(MODES[rt.mode].name)} — ${new Date().toLocaleString()}"></label><label>Description (optional)<textarea class="field" name="note"></textarea></label><p class="note">Saves the current set-up (parameters and initial conditions). Existing experiments are never overwritten.</p>`);
+  if (!r) return; const id = await DB.nextId('EXP'), c = JSON.parse(JSON.stringify(cfg[rt.mode]));
+  c.t1 = rt.init.y[0]; if (rt.kind === 'double') { c.t2 = rt.init.y[1]; c.w1 = rt.init.y[2]; c.w2 = rt.init.y[3]; } else c.w1 = rt.init.y[1];
+  await DB.put('experiments', { id, name: r.name, mode: rt.mode, created: new Date().toISOString(), cfg: c, init: { y: rt.init.y.slice(), eps: rt.init.eps }, note: r.note }); rt.expId = id; toast(`Saved ${id}`); renderObs();
+}
+async function loadExperiment(id) {
+  const e = await DB.get('experiments', id); if (!e) return; Object.assign(cfg[e.mode], e.cfg); setMode(e.mode); const n = resetRT(e.mode); n.expId = id; syncControls(); buildControls(); refreshDash(true); toast(`Loaded ${id} into ${MODES[e.mode].name}`);
+}
+
+/* ============================ OBSERVATIONS VIEW ============================ */
+let obsMode = null, selRows = new Set();
+const csvCell = (v) => { v = v ?? ''; v = typeof v === 'number' ? (Number.isFinite(v) ? String(v) : '') : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+async function renderObs() {
+  const root = $('#v-obs'); obsMode = obsMode || activeMode; const mk = KIND(obsMode) === 'double' ? 'chaos' : 'single';
+  const rows = (await DB.all('observations')).filter((o) => (mk === 'chaos' ? KIND(o.mode) === 'double' : KIND(o.mode) === 'single')).sort((a, b) => a.created.localeCompare(b.created));
+  const exps = (await DB.all('experiments')).sort((a, b) => a.created.localeCompare(b.created)), cols = colsFor(obsMode);
+  root.innerHTML = `<div class="card glass"><div class="bar"><div><h2 class="t">Observation laboratory</h2><p class="sub" style="margin:0">Records are taken from the active simulation. The table shows only the fields that exist for this kind of experiment. ${DB.persistent() ? 'Saved in this browser (IndexedDB).' : '<b>Storage unavailable — data will be lost on reload.</b>'}</p></div>
+    <div class="row"><select class="field" id="obsFilter" aria-label="Table type" style="width:200px"><option value="single">Pendulum (single / dumb)</option><option value="chaos">Double pendulum (chaos)</option></select></div></div></div>
+    <div class="card glass"><div class="bar"><h3 style="margin:0">Active simulation: ${MODES[activeMode].name} — t = ${clock(cur().t)}</h3><div class="row"><button class="btn" id="oQuick" type="button">Capture current state</button><button class="btn pri" id="oAdd" type="button">Add observation…</button><button class="btn" id="oSaveExp" type="button">Save experiment…</button><button class="btn" id="oCsv" type="button">Export CSV</button></div></div></div>
+    <div class="tw glass"><table class="dt" id="obsT"><thead><tr><th></th>${cols.map((c) => `<th>${c[1]}${c[2] ? ` <span style="opacity:.6">(${c[2]})</span>` : ''}</th>`).join('')}<th></th></tr></thead><tbody>${rows.length ? rows.map((o) => `<tr data-id="${o.id}"><td><input type="checkbox" class="selr" aria-label="Select ${o.id}" ${selRows.has(o.id) ? 'checked' : ''}></td>${cols.map((c) => { const v = c[3](o); return `<td class="${c[2] ? 'n' : ''} ${c[0] === 'note' ? 'wrap' : ''}">${typeof v === 'number' ? fmt(v, 5) : v === null || v === undefined ? '—' : esc(v)}</td>`; }).join('')}<td><button class="btn sm" data-a="edit">Edit</button> <button class="btn sm danger" data-a="del">Delete</button></td></tr>`).join('') : `<tr><td class="empty" colspan="${cols.length + 2}">No observations yet. Run the simulation, then use “Capture current state”.</td></tr>`}</tbody></table></div>
+    <div class="card glass"><div class="bar"><h3 style="margin:0">Experiments</h3><div class="row"><select class="field" id="cmpA" style="width:200px" aria-label="Experiment A"></select><select class="field" id="cmpB" style="width:200px" aria-label="Experiment B"></select><button class="btn" id="cmpGo" type="button">Compare</button></div></div>
+      <div class="tw" style="margin-top:8px"><table class="dt"><thead><tr><th>ID</th><th>Name</th><th>Mode</th><th>Created</th><th>Observations</th><th></th></tr></thead><tbody>${exps.length ? exps.map((e) => `<tr data-e="${e.id}"><td>${e.id}</td><td class="wrap">${esc(e.name)}</td><td>${MODES[e.mode].name}</td><td>${dd(e.created)}</td><td class="n">${rows.concat([]).length >= 0 ? '' : ''}${'__n' + e.id}</td><td><button class="btn sm" data-x="load">Load</button> <button class="btn sm" data-x="dup">Duplicate</button> <button class="btn sm danger" data-x="del">Delete</button></td></tr>`).join('') : `<tr><td class="empty" colspan="6">No saved experiments.</td></tr>`}</tbody></table></div><div id="cmpOut"></div></div>`;
+  const all = await DB.all('observations'); $$('#v-obs td.n').forEach((td) => { const m = td.textContent.match(/__n(EXP-\d+)/); if (m) td.textContent = all.filter((o) => o.experimentId === m[1]).length; });
+  const sel = $('#obsFilter'); sel.value = mk; sel.onchange = () => { obsMode = sel.value === 'chaos' ? 'chaos' : 'single'; selRows.clear(); renderObs(); };
+  [$('#cmpA'), $('#cmpB')].forEach((s, i) => { s.innerHTML = exps.map((e) => `<option value="${e.id}">${e.id} — ${esc(e.name)}</option>`).join(''); if (exps[i]) s.value = exps[i].id; });
+  $('#oQuick').onclick = () => captureObs(); $('#oSaveExp').onclick = saveExperiment;
+  $('#oAdd').onclick = async () => { const r = await openDlg('Add observation', `<p class="note">Captures the full state of <b>${MODES[activeMode].name}</b> at t = ${clock(cur().t)}.</p><label>What did you observe?<textarea class="field" name="note" autofocus></textarea></label>`, 'Capture'); if (r) captureObs(r.note); };
+  $('#oCsv').onclick = () => { const head = cols.map((c) => c[1] + (c[2] ? ` (${c[2]})` : '')).join(','), body = rows.map((o) => cols.map((c) => csvCell(c[3](o))).join(',')).join('\n'); download(`team-atom-observations-${mk}.csv`, head + '\n' + body, 'text/csv'); };
+  $('#obsT').onclick = async (e) => {
+    const cb = e.target.closest('.selr'); if (cb) { const id = cb.closest('tr').dataset.id; cb.checked ? selRows.add(id) : selRows.delete(id); return; }
+    const b = e.target.closest('button'); if (!b) return; const id = b.closest('tr').dataset.id, o = rows.find((x) => x.id === id);
+    if (b.dataset.a === 'del' && await confirmDlg(`Delete ${id}? This cannot be undone.`)) { await DB.del('observations', id); selRows.delete(id); renderObs(); }
+    if (b.dataset.a === 'edit') { const r = await openDlg(`Edit ${id}`, `<label>Observation text<textarea class="field" name="note">${esc(o.note)}</textarea></label><label>Experiment ID<input class="field" name="exp" value="${esc(o.experimentId)}"></label><p class="note">Measured values are never altered — only the note and experiment link can be edited. Changes are logged.</p>`); if (r) { o.history = (o.history || []).concat([{ at: new Date().toISOString(), note: o.note, experimentId: o.experimentId }]); o.note = r.note; o.experimentId = r.exp.trim() || o.experimentId; await DB.put('observations', o); renderObs(); } }
+  };
+  $$('#v-obs tr[data-e]').forEach((tr) => tr.onclick = async (e) => {
+    const b = e.target.closest('button'); if (!b) return; const id = tr.dataset.e, x = b.dataset.x;
+    if (x === 'load') loadExperiment(id);
+    if (x === 'dup') { const e0 = await DB.get('experiments', id), nid = await DB.nextId('EXP'); await DB.put('experiments', { ...JSON.parse(JSON.stringify(e0)), id: nid, name: e0.name + ' (copy)', created: new Date().toISOString() }); toast(`Duplicated as ${nid}`); renderObs(); }
+    if (x === 'del' && await confirmDlg(`Delete experiment ${id}? Its observations are kept.`)) { await DB.del('experiments', id); renderObs(); }
+  });
+  $('#cmpGo').onclick = async () => {
+    const A = await DB.get('experiments', $('#cmpA').value), B = await DB.get('experiments', $('#cmpB').value), out = $('#cmpOut'); if (!A || !B) { out.innerHTML = '<p class="note">Select two experiments.</p>'; return; }
+    const kA = KIND(A.mode), kB = KIND(B.mode), keys = [['t1', 'θ₁ initial (rad)'], ['t2', 'θ₂ initial (rad)'], ['w1', 'ω₁ initial (rad/s)'], ['w2', 'ω₂ initial (rad/s)'], ['L1', 'L₁ (m)'], ['L2', 'L₂ (m)'], ['m1', 'm₁ (kg)'], ['m2', 'm₂ (kg)'], ['g', 'g (m/s²)'], ['h', 'h (s)'], ['eps', 'Δθ₁ twin (rad)']];
+    const rowsC = keys.filter((k) => A.cfg[k[0]] !== undefined || B.cfg[k[0]] !== undefined).map((k) => { const a = A.cfg[k[0]], b = B.cfg[k[0]]; return `<tr><td>${k[1]}</td><td class="n">${a === undefined ? '—' : fmt(a, 5)}</td><td class="n">${b === undefined ? '—' : fmt(b, 5)}</td><td class="n">${a !== undefined && b !== undefined ? fmt(b - a, 5) : '—'}</td></tr>`; }).join('');
+    const oa = all.filter((o) => o.experimentId === A.id), ob = all.filter((o) => o.experimentId === B.id), last = (a) => a.sort((x, y) => x.simTime - y.simTime)[a.length - 1];
+    out.innerHTML = `${kA !== kB ? '<p class="note"><b>Different model types</b> — only the parameters that exist in both are compared.</p>' : ''}<div class="tw" style="margin-top:10px"><table class="dt"><thead><tr><th>Quantity</th><th>${A.id}</th><th>${B.id}</th><th>B − A</th></tr></thead><tbody>${rowsC}<tr><td>Observations recorded</td><td class="n">${oa.length}</td><td class="n">${ob.length}</td><td class="n">${ob.length - oa.length}</td></tr>${oa.length && ob.length && kA === kB && kA === 'double' ? `<tr><td>Last angular separation (rad)</td><td class="n">${fmt(last(oa).sep, 5)}</td><td class="n">${fmt(last(ob).sep, 5)}</td><td class="n">${fmt(last(ob).sep - last(oa).sep, 5)}</td></tr>` : ''}</tbody></table></div>`;
+  };
+}
+function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+
+/* ============================ CALCULATOR (works on recorded observations only) ============================ */
+const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
+const median = (a) => { const s = [...a].sort((x, y) => x - y), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
+const sdev = (a) => { const m = mean(a); return Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / (a.length - 1)); };
+function linreg(x, y) {
+  const n = x.length, mx = mean(x), my = mean(y); let sxx = 0, sxy = 0, syy = 0; for (let i = 0; i < n; i++) { sxx += (x[i] - mx) ** 2; sxy += (x[i] - mx) * (y[i] - my); syy += (y[i] - my) ** 2; }
+  if (sxx === 0) return null; const slope = sxy / sxx, icpt = my - slope * mx, r2 = syy === 0 ? 1 : (sxy * sxy) / (sxx * syy);
+  const se = n > 2 ? Math.sqrt(Math.max(0, (syy - slope * sxy) / (n - 2)) / sxx) : NaN; return { slope, icpt, r2, se, n };
+}
+const colOf = (mk, key) => colsFor(mk === 'chaos' ? 'chaos' : 'single').find((c) => c[0] === key);
+const numericCols = (mk) => colsFor(mk === 'chaos' ? 'chaos' : 'single').filter((c) => c[2] || ['drift'].includes(c[0]));
+const ERR = (m) => ({ error: m });
+function needT(rows) { const bad = rows.filter((o) => !(o.Tmeas > 0)); return bad.length ? ERR(`These rows have no measured period yet: ${bad.map((o) => o.id).join(', ')}. A period needs at least two upward zero-crossings of θ — run the simulation longer, then capture again. Nothing is estimated for you.`) : null; }
+const need = (rows, n, msg) => (rows.length < n ? ERR(msg || `Select at least ${n} observation${n > 1 ? 's' : ''}.`) : null);
+const CALCS = {
+  freq: { mode: 's', label: 'Frequency  f = 1/T', run: (r) => needT(r) || ({ formula: 'f = 1 / T', inputs: r.map((o) => `${o.id}: T = ${fmt(o.Tmeas, 5)} s`), subst: r.map((o) => `f = 1 / ${fmt(o.Tmeas, 5)}`), results: r.map((o) => ({ label: o.id, value: 1 / o.Tmeas, unit: 'Hz' })), interp: 'Number of complete oscillations per second.' }) },
+  angfreq: { mode: 's', label: 'Angular frequency  ω = 2π/T', run: (r) => needT(r) || ({ formula: 'ω = 2π / T', inputs: r.map((o) => `${o.id}: T = ${fmt(o.Tmeas, 5)} s`), subst: r.map((o) => `ω = 2π / ${fmt(o.Tmeas, 5)}`), results: r.map((o) => ({ label: o.id, value: 2 * Math.PI / o.Tmeas, unit: 'rad/s' })), interp: 'Angular frequency of the measured oscillation.' }) },
+  gexp: { mode: 's', label: 'Experimental g  = 4π²L/T²', run: (r) => needT(r) || (() => {
+      const res = [], sub = []; r.forEach((o) => { const g = 4 * Math.PI ** 2 * o.params.L1 / o.Tmeas ** 2; res.push({ label: `${o.id} (small-angle)`, value: g, unit: 'm/s²' }); sub.push(`g = 4π² × ${fmt(o.params.L1, 4)} / ${fmt(o.Tmeas, 5)}²`);
+        if (o.init.model !== 'shm') { const k = 1 / Engine.agm(1, Math.cos(Math.min(Math.abs(o.init.y[0]), Math.PI - 1e-6) / 2)); res.push({ label: `${o.id} (finite-amplitude corrected, θ₀ = ${fmt(o.init.y[0] * R2D, 1)}°)`, value: g * k * k, unit: 'm/s²' }); } });
+      if (r.length > 1) res.push({ label: 'Mean of small-angle values', value: mean(res.filter((x) => x.label.includes('small')).map((x) => x.value)), unit: 'm/s²' });
+      return { formula: 'g = 4π²L / T²   (small-angle).  Corrected: g = 4π²L·k² / T², k = 1/AGM(1, cos(θ₀/2))', inputs: r.map((o) => `${o.id}: L = ${fmt(o.params.L1, 4)} m, T = ${fmt(o.Tmeas, 5)} s`), subst: sub, results: res, interp: 'At large starting angles the real period is longer than 2π√(L/g), so the uncorrected g comes out too small. The corrected value accounts for that.' }; })() },
+  avgT: { mode: 's', label: 'Average period, std. deviation', run: (r) => needT(r) || need(r, 2, 'Standard deviation needs at least 2 measured periods.') || (() => { const T = r.map((o) => o.Tmeas), m = mean(T), s = sdev(T); return { formula: 'T̄ = ΣTᵢ/n,   s = √[Σ(Tᵢ − T̄)²/(n−1)],   SEM = s/√n', inputs: r.map((o) => `${o.id}: ${fmt(o.Tmeas, 5)} s`), subst: [`n = ${T.length}`, `T̄ = ${fmt(m, 5)}`], results: [{ label: 'Mean period T̄', value: m, unit: 's' }, { label: 'Standard deviation s', value: s, unit: 's' }, { label: 'Standard error', value: s / Math.sqrt(T.length), unit: 's' }], interp: 'Spread of the measured periods; they come from simulation so the spread reflects timing resolution and amplitude differences.' }; })() },
+  pcterr: { mode: 's', label: 'Percentage error of g', params: [{ k: 'ref', label: 'Reference g', val: 9.81, unit: 'm/s²' }], run: (r, p) => needT(r) || (!(p.ref > 0) ? ERR('Reference g must be non-zero and positive.') : { formula: '% error = |g_exp − g_ref| / g_ref × 100', inputs: r.map((o) => `${o.id}: L = ${fmt(o.params.L1, 4)} m, T = ${fmt(o.Tmeas, 5)} s`).concat([`g_ref = ${p.ref} m/s²`]), subst: r.map((o) => `|${fmt(4 * Math.PI ** 2 * o.params.L1 / o.Tmeas ** 2, 4)} − ${p.ref}| / ${p.ref} × 100`), results: r.map((o) => ({ label: o.id, value: Math.abs(4 * Math.PI ** 2 * o.params.L1 / o.Tmeas ** 2 - p.ref) / p.ref * 100, unit: '%' })), interp: 'Uses the small-angle formula, so large-amplitude runs show a systematic positive error.' }) },
+  regress: { mode: 's', label: 'Regression  T² vs L  (→ g)', run: (r) => needT(r) || need(r, 2, 'Regression needs at least 2 rows.') || (() => { const x = r.map((o) => o.params.L1), y = r.map((o) => o.Tmeas ** 2), f = linreg(x, y); if (!f) return ERR('All selected rows have the same length L — regression is undefined.'); return { formula: 'T² = (4π²/g)·L + c   →   g = 4π² / slope', inputs: r.map((o) => `${o.id}: L = ${fmt(o.params.L1, 4)} m, T² = ${fmt(o.Tmeas ** 2, 5)} s²`), subst: [`slope = ${fmt(f.slope, 5)} s²/m`, `g = 4π² / ${fmt(f.slope, 5)}`], results: [{ label: 'Slope', value: f.slope, unit: 's²/m' }, { label: 'Intercept', value: f.icpt, unit: 's²' }, { label: 'R²', value: f.r2, unit: '' }, { label: 'g from slope', value: 4 * Math.PI ** 2 / f.slope, unit: 'm/s²' }], interp: 'The slope of T² against L gives g without needing absolute length accuracy of a single run.', data: { x, y, xl: 'L (m)', yl: 'T² (s²)' } }; })() },
+  exptheory: { mode: 's', label: 'Experimental vs theoretical period', run: (r) => needT(r) || ({ formula: 'T_theory = 2π√(L/g);   T_exact = T_theory / AGM(1, cos(θ₀/2));   % diff = (T_meas − T)/T × 100', inputs: r.map((o) => `${o.id}: L = ${fmt(o.params.L1, 4)} m, g = ${fmt(o.params.g, 4)} m/s², θ₀ = ${fmt(o.init.y[0] * R2D, 1)}°, T_meas = ${fmt(o.Tmeas, 5)} s`), subst: r.map((o) => `T_theory = 2π√(${fmt(o.params.L1, 4)}/${fmt(o.params.g, 4)})`), results: r.flatMap((o) => { const t0 = Engine.periodSmall(o.params.L1, o.params.g), te = Engine.periodExact(o.params.L1, o.params.g, o.init.y[0]); return [{ label: `${o.id}: small-angle T`, value: t0, unit: 's' }, { label: `${o.id}: exact T`, value: te, unit: 's' }, { label: `${o.id}: % diff vs small-angle`, value: (o.Tmeas - t0) / t0 * 100, unit: '%' }, { label: `${o.id}: % diff vs exact`, value: (o.Tmeas - te) / te * 100, unit: '%' }]; }), interp: 'For the exact nonlinear model the measured period matches the exact value, not the small-angle formula, once the amplitude is large. For the SHM model it matches the small-angle value.' }) },
+  angsep: { mode: 'c', label: 'Angular separation', run: (r) => need(r, 1) || ({ formula: 'Δθ₁ = θ₁A − θ₁B,  Δθ₂ = θ₂A − θ₂B,  Δθ = √(Δθ₁² + Δθ₂²)', inputs: r.map((o) => `${o.id}: t = ${fmt(o.simTime, 3)} s`), subst: r.map((o) => `Δθ = √(${fmt(o.state.y[0] - o.state.B[0], 5)}² + ${fmt(o.state.y[1] - o.state.B[1], 5)}²)`), results: r.map((o) => ({ label: `${o.id} (t = ${fmt(o.simTime, 2)} s)`, value: Math.hypot(o.state.y[0] - o.state.B[0], o.state.y[1] - o.state.B[1]), unit: 'rad' })), interp: 'Distance between the two systems in angle space. It is not wrapped, so a full revolution counts.' }) },
+  relsep: { mode: 'c', label: 'Relative trajectory separation', run: (r) => need(r, 1) || ({ formula: 'd = |r₂A − r₂B| / (L₁ + L₂)', inputs: r.map((o) => `${o.id}: Δr = ${fmt(o.sepXY, 5)} m, L₁+L₂ = ${fmt(o.params.L1 + o.params.L2, 3)} m`), subst: r.map((o) => `d = ${fmt(o.sepXY, 5)} / ${fmt(o.params.L1 + o.params.L2, 3)}`), results: r.map((o) => ({ label: o.id, value: o.sepXY / (o.params.L1 + o.params.L2), unit: '(dimensionless)' })), interp: 'Separation of the two outer bobs as a fraction of the maximum reach.' }) },
+  edrift: { mode: 'c', label: 'Energy drift', run: (r) => need(r, 1) || ({ formula: 'ΔE/scale = (E − E₀) / [(m₁+m₂) g L₁]', inputs: r.map((o) => `${o.id}: E = ${fmt(o.E.E, 6)} J, drift = ${(o.E.drift).toExponential(3)}`), subst: ['E₀ is the energy at the start of the run segment.'], results: r.map((o) => ({ label: o.id, value: o.E.drift, unit: '(relative)' })), interp: 'Negative drift means RK4 is losing energy (numerical damping), as in the validation report. Reduce h to shrink it.' }) },
+  sens: { mode: 'c', label: 'Initial-condition sensitivity', run: (r) => need(r, 1) || (r.some((o) => !(o.init.eps > 0)) ? ERR('A selected row has no initial perturbation (Δθ₁ = 0), so sensitivity is undefined.') : { formula: 'amplification = Δθ(t) / Δθ(0)', inputs: r.map((o) => `${o.id}: Δθ(0) = ${fmt(o.init.eps, 5)} rad, Δθ(t) = ${fmt(o.sep, 5)} rad`), subst: r.map((o) => `${fmt(o.sep, 5)} / ${fmt(o.init.eps, 5)}`), results: r.map((o) => ({ label: `${o.id} (t = ${fmt(o.simTime - o.segT0, 2)} s)`, value: o.sep / o.init.eps, unit: '×' })), interp: 'How many times larger the separation is than the initial difference. Not meaningful once it saturates at the size of the motion.' }) },
+  growth: { mode: 'c', label: 'Growth-rate estimate (λ)', run: (r) => need(r, 1) || (() => {
+      const ok = r.filter((o) => o.init.eps > 0 && o.sep > 0 && o.simTime - o.segT0 > 0); if (!ok.length) return ERR('Rows need a non-zero initial perturbation, non-zero separation and elapsed time > 0.');
+      const res = ok.map((o) => ({ label: `${o.id} (ln-ratio)`, value: Math.log(o.sep / o.init.eps) / (o.simTime - o.segT0), unit: '1/s' })); let sub = ok.map((o) => `λ ≈ ln(${fmt(o.sep, 5)}/${fmt(o.init.eps, 5)}) / ${fmt(o.simTime - o.segT0, 3)}`);
+      const same = ok.filter((o) => o.experimentId === ok[0].experimentId), xs = same.map((o) => o.simTime - o.segT0), f = same.length >= 3 && new Set(xs).size >= 3 ? linreg(xs, same.map((o) => Math.log(o.sep))) : null;
+      if (f) res.push({ label: `Slope of ln Δθ vs t (${same.length} rows, R² = ${fmt(f.r2, 3)})`, value: f.slope, unit: '1/s' });
+      return { formula: 'Δθ(t) ≈ Δθ₀ e^{λt}  →  λ ≈ ln(Δθ/Δθ₀)/t', inputs: ok.map((o) => `${o.id}: t = ${fmt(o.simTime - o.segT0, 3)} s, Δθ = ${fmt(o.sep, 5)} rad`), subst: sub, results: res, interp: 'A rough estimate, not a measured Lyapunov exponent: it is only valid while the separation is still small and growing exponentially, and it depends on the chosen separation measure and time window. Saturated rows underestimate λ.', data: f ? { x: xs, y: same.map((o) => Math.log(o.sep)), xl: 't (s)', yl: 'ln Δθ' } : null }; })() },
+  numcmp: { mode: 'c', label: 'Numerical comparison of two rows', run: (r) => r.length !== 2 ? ERR('Select exactly two observations to compare.') : (() => { const [a, b] = r, res = colsFor('chaos').filter((c) => c[2] && !['th10', 'th20', 'w10', 'w20'].includes(c[0])).map((c) => ({ label: `${c[1]}`, value: c[3](b) - c[3](a), unit: c[2], extra: `${fmt(c[3](a), 5)} → ${fmt(c[3](b), 5)}` })); return { formula: 'Δq = q(B) − q(A)', inputs: [`A = ${a.id}`, `B = ${b.id}`], subst: ['each recorded numeric quantity'], results: res, interp: 'Differences between two recorded states; units are never mixed because each row compares the same quantity.' }; })() },
+  mean: { mode: 'g', label: 'Mean of a column', col: 1, run: (r, p) => colStat(r, p, 'mean') }, median: { mode: 'g', label: 'Median of a column', col: 1, run: (r, p) => colStat(r, p, 'median') },
+  std: { mode: 'g', label: 'Standard deviation of a column', col: 1, run: (r, p) => colStat(r, p, 'std') },
+  pctdiff: { mode: 'g', label: 'Percentage difference of two rows', col: 1, run: (r, p) => { if (r.length !== 2) return ERR('Select exactly two rows.'); const c = colOf(p.mk, p.col), a = c[3](r[0]), b = c[3](r[1]); if (a === null || b === null) return ERR('A selected row has no value for this column.'); if (a + b === 0) return ERR('Mean of the two values is zero — percentage difference is undefined.'); return { formula: '% difference = |a − b| / ((a + b)/2) × 100', inputs: [`${r[0].id}: ${fmt(a, 5)} ${c[2]}`, `${r[1].id}: ${fmt(b, 5)} ${c[2]}`], subst: [`|${fmt(a, 5)} − ${fmt(b, 5)}| / ${fmt((a + b) / 2, 5)} × 100`], results: [{ label: c[1], value: Math.abs(a - b) / Math.abs((a + b) / 2) * 100, unit: '%' }], interp: 'Symmetric comparison of two measurements.' }; } },
+  pcterrg: { mode: 'g', label: 'Percentage error vs a reference value', col: 1, params: [{ k: 'ref', label: 'Reference value (same unit as the column)', val: '', unit: '' }], run: (r, p) => { const c = colOf(p.mk, p.col), ref = parseFloat(p.ref); if (!Number.isFinite(ref)) return ERR('Enter a reference value.'); if (ref === 0) return ERR('Reference value is zero — percentage error is undefined.'); const v = r.map((o) => c[3](o)); if (v.some((x) => x === null || x === undefined)) return ERR('A selected row has no value for this column.'); return { formula: '% error = |x − x_ref| / |x_ref| × 100', inputs: r.map((o, i) => `${o.id}: ${fmt(v[i], 5)} ${c[2]}`).concat([`x_ref = ${ref} ${c[2]}`]), subst: v.map((x) => `|${fmt(x, 5)} − ${ref}| / ${Math.abs(ref)} × 100`), results: r.map((o, i) => ({ label: o.id, value: Math.abs(v[i] - ref) / Math.abs(ref) * 100, unit: '%' })), interp: 'Both numbers must be in the same unit — the column unit is shown.' }; } },
+  regg: { mode: 'g', label: 'Linear regression y vs x', col: 2, run: (r, p) => { const cx = colOf(p.mk, p.col), cy = colOf(p.mk, p.col2); if (r.length < 2) return ERR('Select at least 2 rows.'); const x = r.map((o) => cx[3](o)), y = r.map((o) => cy[3](o)); if ([...x, ...y].some((v) => v === null || !Number.isFinite(v))) return ERR('A selected row has no value for one of the columns.'); const f = linreg(x, y); if (!f) return ERR('x values are all identical — regression is undefined.'); return { formula: 'y = m·x + c  (least squares)', inputs: r.map((o, i) => `${o.id}: x = ${fmt(x[i], 5)} ${cx[2]}, y = ${fmt(y[i], 5)} ${cy[2]}`), subst: [`m = Sxy/Sxx`], results: [{ label: 'Slope m', value: f.slope, unit: `${cy[2] || '1'}/${cx[2] || '1'}` }, { label: 'Intercept c', value: f.icpt, unit: cy[2] }, { label: 'R²', value: f.r2, unit: '' }], interp: 'Slope carries the unit of y per unit of x.', data: { x, y, xl: `${cx[1]} (${cx[2]})`, yl: `${cy[1]} (${cy[2]})` } }; } },
+  dataset: { mode: 'g', label: 'Graph-ready dataset (CSV)', col: 2, run: (r, p) => { const cx = colOf(p.mk, p.col), cy = colOf(p.mk, p.col2); const x = r.map((o) => cx[3](o)), y = r.map((o) => cy[3](o)); if (r.length < 1 || [...x, ...y].some((v) => v === null || !Number.isFinite(v))) return ERR('Select rows that all have values for both columns.'); return { formula: 'Dataset of (x, y) pairs taken directly from the selected rows', inputs: r.map((o) => o.id), subst: [], results: x.map((v, i) => ({ label: r[i].id, value: `(${fmt(v, 6)}, ${fmt(y[i], 6)})`, unit: `${cx[2]}, ${cy[2]}` })), interp: 'Download the CSV for plotting elsewhere, or see the preview below.', data: { x, y, xl: `${cx[1]} (${cx[2]})`, yl: `${cy[1]} (${cy[2]})` }, csv: `${cx[1]} (${cx[2]}),${cy[1]} (${cy[2]})\n` + x.map((v, i) => `${v},${y[i]}`).join('\n') }; } },
+};
+function colStat(r, p, kind) {
+  const c = colOf(p.mk, p.col); if (!c) return ERR('Choose a column.'); const v = r.map((o) => c[3](o)); if (r.length < (kind === 'std' ? 2 : 1)) return ERR(kind === 'std' ? 'Standard deviation needs at least 2 rows.' : 'Select at least 1 row.');
+  if (v.some((x) => typeof x !== 'number' || !Number.isFinite(x))) return ERR('A selected row has no numeric value for this column — nothing is invented.');
+  const val = kind === 'mean' ? mean(v) : kind === 'median' ? median(v) : sdev(v);
+  return { formula: kind === 'mean' ? 'x̄ = Σxᵢ / n' : kind === 'median' ? 'median of the sorted values' : 's = √[Σ(xᵢ − x̄)² / (n − 1)]', inputs: r.map((o, i) => `${o.id}: ${fmt(v[i], 5)} ${c[2]}`), subst: [`n = ${v.length}`, kind === 'mean' ? `x̄ = ${fmt(v.reduce((a, b) => a + b, 0), 5)} / ${v.length}` : `computed over ${v.length} values`], results: [{ label: `${kind === 'std' ? 'Standard deviation' : kind === 'mean' ? 'Mean' : 'Median'} of ${c[1]}`, value: val, unit: c[2] }], interp: 'Result carries the unit of the selected column.' };
+}
+let calcSel = new Set(), calcState = { mk: 'single', id: 'gexp', col: 'T0', col2: 't', ref: '' };
+async function renderCalc() {
+  const root = $('#v-calc'); calcState.mk = calcState.mk || (KIND(activeMode) === 'double' ? 'chaos' : 'single');
+  const mk = calcState.mk, rows = (await DB.all('observations')).filter((o) => (mk === 'chaos') === (KIND(o.mode) === 'double')).sort((a, b) => a.created.localeCompare(b.created));
+  const allowed = Object.entries(CALCS).filter(([, c]) => c.mode === 'g' || (c.mode === 'c') === (mk === 'chaos')); if (!allowed.find(([k]) => k === calcState.id)) calcState.id = allowed[0][0];
+  const C = CALCS[calcState.id], nc = numericCols(mk), cols = colsFor(mk === 'chaos' ? 'chaos' : 'single');
+  if (!nc.find((c) => c[0] === calcState.col)) calcState.col = nc[0][0]; if (!nc.find((c) => c[0] === calcState.col2)) calcState.col2 = nc[Math.min(1, nc.length - 1)][0];
+  const opt = (sel) => nc.map((c) => `<option value="${c[0]}" ${c[0] === sel ? 'selected' : ''}>${c[1]}${c[2] ? ` (${c[2]})` : ''}</option>`).join('');
+  root.innerHTML = `<div class="card glass"><h2 class="t">Physics calculator</h2><p class="sub" style="margin:0">Every calculation reads the actual rows you select from the observation database. Missing measurements are reported, never filled in.</p></div>
+  <div class="cols"><div class="card glass"><h3>1 · Choose data and calculation</h3>
+    <div class="ctl"><label>Observation type</label><span></span><select class="field" id="cMk" style="grid-column:1/-1"><option value="single">Pendulum (single / dumb)</option><option value="chaos">Double pendulum (chaos)</option></select></div>
+    <div class="ctl"><label>Calculation</label><span></span><select class="field" id="cId" style="grid-column:1/-1">${allowed.map(([k, c]) => `<option value="${k}" ${k === calcState.id ? 'selected' : ''}>${c.label}</option>`).join('')}</select></div>
+    ${C.col ? `<div class="ctl"><label>Column${C.col === 2 ? ' (x)' : ''}</label><span></span><select class="field" id="cCol" style="grid-column:1/-1">${opt(calcState.col)}</select></div>` : ''}${C.col === 2 ? `<div class="ctl"><label>Column (y)</label><span></span><select class="field" id="cCol2" style="grid-column:1/-1">${opt(calcState.col2)}</select></div>` : ''}
+    ${(C.params || []).map((p) => `<div class="ctl"><label>${p.label}</label><div class="val"><input class="field" id="cP_${p.k}" type="number" step="any" value="${calcState.ref !== '' ? calcState.ref : p.val}" style="width:110px"><span class="u">${p.unit}</span></div></div>`).join('')}
+    <div class="row"><button class="btn pri" id="cRun" type="button">Calculate</button><span class="note" id="cCount"></span></div></div>
+  <div class="card glass"><h3>2 · Select observations</h3><div class="tw"><table class="dt"><thead><tr><th><input type="checkbox" id="cAll" aria-label="Select all"></th><th>ID</th><th>Experiment</th><th>t (s)</th>${mk === 'chaos' ? '<th>Δθ (rad)</th>' : '<th>T meas (s)</th><th>L (m)</th>'}</tr></thead><tbody>${rows.length ? rows.map((o) => `<tr data-id="${o.id}"><td><input type="checkbox" class="cs" ${calcSel.has(o.id) ? 'checked' : ''} aria-label="Select ${o.id}"></td><td>${o.id}</td><td>${o.experimentId}</td><td class="n">${fmt(o.simTime, 3)}</td>${mk === 'chaos' ? `<td class="n">${fmt(o.sep, 5)}</td>` : `<td class="n">${o.Tmeas ? fmt(o.Tmeas, 5) : '—'}</td><td class="n">${fmt(o.params.L1, 3)}</td>`}</tr>`).join('') : `<tr><td class="empty" colspan="6">No observations of this type. Record some in the Observations section first.</td></tr>`}</tbody></table></div></div></div>
+  <div class="card glass" id="cOut" aria-live="polite"><h3>3 · Result</h3><p class="note">Choose rows and press Calculate.</p></div>`;
+  $('#cMk').value = mk; $('#cMk').onchange = (e) => { calcState.mk = e.target.value; calcSel.clear(); renderCalc(); };
+  $('#cId').onchange = (e) => { calcState.id = e.target.value; renderCalc(); }; if ($('#cCol')) $('#cCol').onchange = (e) => { calcState.col = e.target.value; }; if ($('#cCol2')) $('#cCol2').onchange = (e) => { calcState.col2 = e.target.value; };
+  const cnt = () => $('#cCount').textContent = `${calcSel.size} selected`; cnt();
+  $$('.cs', root).forEach((cb) => cb.onchange = () => { const id = cb.closest('tr').dataset.id; cb.checked ? calcSel.add(id) : calcSel.delete(id); cnt(); });
+  $('#cAll').onchange = (e) => { $$('.cs', root).forEach((cb) => { cb.checked = e.target.checked; const id = cb.closest('tr').dataset.id; e.target.checked ? calcSel.add(id) : calcSel.delete(id); }); cnt(); };
+  $('#cRun').onclick = () => {
+    const sel = rows.filter((o) => calcSel.has(o.id)), p = { mk, col: calcState.col, col2: calcState.col2 }; (C.params || []).forEach((q) => { p[q.k] = $(`#cP_${q.k}`).value; if (q.k === 'ref') p.ref = p.ref === '' ? q.val : +p.ref; });
+    if (!sel.length) { $('#cOut').innerHTML = '<h3>3 · Result</h3><div class="err">Select at least one observation first.</div>'; return; }
+    let o; try { o = C.run(sel, p); } catch (e) { o = ERR('Calculation failed: ' + e.message); }
+    $('#cOut').innerHTML = '<h3>3 · Result</h3>' + (o.error ? `<div class="err">${esc(o.error)}</div>` : `<div class="out"><div class="blk"><h5>1 · Formula</h5><div class="eq" style="margin:0">${esc(o.formula)}</div></div><div class="blk"><h5>2 · Selected input data</h5>${o.inputs.map((s) => `<div>${esc(s)}</div>`).join('') || '—'}</div><div class="blk"><h5>3 · Substitution</h5>${o.subst.map((s) => `<div style="font-family:var(--math)">${esc(s)}</div>`).join('') || '—'}</div><div class="blk"><h5>4 · Result &nbsp;·&nbsp; 5 · Units</h5>${o.results.map((r) => `<div class="res">${esc(r.label)} = <b>${typeof r.value === 'number' ? fmt(r.value, 6) : esc(r.value)}</b> <span style="color:var(--text2);font-size:14px">${esc(r.unit || '')}</span></div>`).join('')}</div><div class="blk"><h5>6 · Interpretation</h5>${esc(o.interp)}</div>${o.csv ? '<button class="btn" id="cCsv" type="button">Download dataset CSV</button>' : ''}${o.data ? '<canvas class="chart" id="cChart" aria-label="Dataset preview"></canvas>' : ''}</div>`);
+    if (o.csv) $('#cCsv').onclick = () => download('team-atom-dataset.csv', o.csv, 'text/csv'); if (o.data) scatter($('#cChart'), o.data);
+  };
+}
+function scatter(cv, d) {
+  const dpr = devicePixelRatio || 1, r = cv.getBoundingClientRect(), c = cv.getContext('2d'); cv.width = r.width * dpr; cv.height = r.height * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0); const W = r.width, H = r.height, m = { l: 56, r: 12, t: 10, b: 34 };
+  const x0 = Math.min(...d.x), x1 = Math.max(...d.x) || x0 + 1, y0 = Math.min(...d.y), y1 = Math.max(...d.y); const sx = (v) => m.l + (v - x0) / ((x1 - x0) || 1) * (W - m.l - m.r), sy = (v) => H - m.b - (v - y0) / ((y1 - y0) || 1) * (H - m.t - m.b);
+  c.fillStyle = '#8a8a8a'; c.font = '10.5px Inter,sans-serif'; c.strokeStyle = 'rgba(255,255,255,.12)'; c.strokeRect(m.l, m.t, W - m.l - m.r, H - m.t - m.b); c.textAlign = 'center'; c.fillText(d.xl, W / 2, H - 4); c.fillText(fmt(x0, 3), m.l, H - m.b + 13); c.fillText(fmt(x1, 3), W - m.r, H - m.b + 13); c.textAlign = 'right'; c.fillText(fmt(y0, 3), m.l - 4, H - m.b); c.fillText(fmt(y1, 3), m.l - 4, m.t + 8);
+  c.fillStyle = '#e8e8e8'; d.x.forEach((v, i) => { c.beginPath(); c.arc(sx(v), sy(d.y[i]), 3.2, 0, 7); c.fill(); });
+}
+
+/* ============================ RESEARCH DESK (Suyash — Physics & Research Lead) ============================ */
+const REF_VAL = 'Team report: “Double Pendulum: Mathematical Modelling & Numerical Validation” (27 Nov 2026)';
+const REF_INT = 'Team report: “Chaos Theory: Exploring Nonlinear Dynamics and Sensitivity to Initial Conditions through a Double Pendulum System” — Interim Project Report (27 Nov 2026)';
+const RCATS = ['Physical principles', 'Scientific background', 'Governing equations', 'Research references', 'Physical assumptions', 'Expected observations', 'Experimental observations', 'Scientific interpretation', 'Limitations', 'Conclusions'];
+const RTYPES = { verified: 'Verified reference', team: 'Team observation', expl: 'Explanatory note' };
+const RSEED = [
+  ['Physical principles', 'expl', 'Conservative mechanical system', 'In the idealised model the only force doing work is gravity, so the total mechanical energy E = T + V is constant in continuous time. Numerical integration can introduce a small energy error, which this lab measures and reports.', ''],
+  ['Scientific background', 'expl', 'Chaos is not randomness', 'A chaotic system is deterministic: the same initial state always produces the same motion. Chaos means that nearby initial states separate rapidly, so small differences grow. Not every double-pendulum motion is chaotic — behaviour depends on parameters and initial conditions.', REF_INT],
+  ['Governing equations', 'verified', 'Double-pendulum accelerations', 'Angles θ₁, θ₂ from the downward vertical; δ = θ₁ − θ₂.\nθ₁″ = [−g(2m₁+m₂) sin θ₁ − m₂ g sin(θ₁−2θ₂) − 2 sin δ · m₂(ω₂² L₂ + ω₁² L₁ cos δ)] / [L₁(2m₁+m₂−m₂ cos 2δ)]\nθ₂″ = [2 sin δ (ω₁² L₁(m₁+m₂) + g(m₁+m₂) cos θ₁ + ω₂² L₂ m₂ cos δ)] / [L₂(2m₁+m₂−m₂ cos 2δ)]\nThe report verified these against the Euler–Lagrange derivation (difference ≈ 10⁻¹⁵).', REF_VAL],
+  ['Research references', 'verified', 'Team mathematical & numerical validation report', 'Contains the Lagrangian derivation, RK4 derivation, convergence tests against SciPy DOP853, energy-drift tables and the sensitivity measurements.', REF_VAL],
+  ['Research references', 'verified', 'Team interim project report', 'Project aim, objectives, planned computational experiment, validation plan and milestones.', REF_INT],
+  ['Physical assumptions', 'verified', 'Idealised model', 'Two point masses, two rigid massless rods, uniform gravitational field, no friction and no air resistance. Motion is planar.', REF_INT],
+  ['Expected observations', 'expl', 'Planned trial settings (not results)', 'The interim report proposes Simulation A θ₁ = 90° against Simulation B θ₁ = 91°, 92°, 95° and 100°, with identical masses, lengths, gravity and velocities. These are planned settings; the team should choose conditions that give informative motion and record exact initial states for reproducibility.', REF_INT],
+  ['Limitations', 'verified', 'RK4 is not energy-conserving', 'The validation report found RK4 slowly loses energy (negative drift) and drift scales like h⁵; it is reliable for finite-time simulation but not for very long runs at coarse step sizes.', REF_VAL],
+  ['Limitations', 'verified', 'Chaotic trajectories are trustworthy only for a finite time', 'For chaotic starts the report measured Lyapunov-type divergence of about 1 s⁻¹. A trajectory can conserve energy and still be in the wrong place — a property of the physics, not a bug.', REF_VAL],
+  ['Scientific interpretation', 'expl', 'A Lyapunov exponent needs a defined procedure', 'The interim report states that a Lyapunov estimate should be reported only with a defined separation measure, an appropriate time interval and a documented estimation procedure; it is not a universal constant for all initial conditions.', REF_INT],
+];
+async function seedOnce(key, fn) { const m = await DB.get('meta', 'seed-' + key); if (!m) { await fn(); await DB.put('meta', { id: 'seed-' + key, done: true }); } }
+async function renderResearch() {
+  const root = $('#v-research'), items = (await DB.all('research')).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)); const flt = root._f || 'all';
+  root.innerHTML = `<div class="card glass"><div class="bar"><div><h2 class="t">Suyash’s Research Desk</h2><p class="sub" style="margin:0">Physics &amp; Research Lead. Editable and saved in this browser. Entries are labelled <b>Verified reference</b> (taken from a named source), <b>Team observation</b> (measured or seen by the team) or <b>Explanatory note</b>. Nothing here is an invented citation.</p></div>
+    <select class="field" id="rFlt" style="width:210px" aria-label="Filter by type"><option value="all">All entry types</option>${Object.entries(RTYPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div></div>
+  <div class="cols">${RCATS.map((cat) => { const L = items.filter((e) => e.category === cat && (flt === 'all' || e.type === flt)); return `<div class="card glass"><div class="bar"><h3 style="margin:0">${cat}</h3><button class="btn sm" data-add="${esc(cat)}">+ Add</button></div><div style="display:grid;gap:8px;margin-top:10px">${L.length ? L.map((e) => `<div class="entry" data-id="${e.id}"><div class="row" style="justify-content:space-between"><span class="pill ${e.type}">${RTYPES[e.type]}</span><span class="row"><button class="btn sm" data-a="up" aria-label="Move up">↑</button><button class="btn sm" data-a="dn" aria-label="Move down">↓</button><button class="btn sm" data-a="edit">Edit</button><button class="btn sm danger" data-a="del">Delete</button></span></div><h4>${esc(e.title)}</h4><p>${esc(e.body)}</p>${e.source ? `<div class="meta">Source: ${esc(e.source)}</div>` : ''}<div class="meta">Updated ${dd(e.updated)}</div></div>`).join('') : '<div class="empty" style="padding:12px">Nothing here yet.</div>'}</div></div>`; }).join('')}</div>`;
+  $('#rFlt').value = flt; $('#rFlt').onchange = (e) => { root._f = e.target.value; renderResearch(); };
+  const form = (e = {}) => `<label>Category<select class="field" name="category">${RCATS.map((c) => `<option ${c === e.category ? 'selected' : ''}>${c}</option>`).join('')}</select></label><label>Type<select class="field" name="type">${Object.entries(RTYPES).map(([k, v]) => `<option value="${k}" ${k === e.type ? 'selected' : ''}>${v}</option>`).join('')}</select></label><label>Title<input class="field" name="title" required value="${esc(e.title || '')}"></label><label>Text<textarea class="field" name="body" rows="6">${esc(e.body || '')}</textarea></label><label>Source (required for a verified reference)<input class="field" name="source" value="${esc(e.source || '')}"></label>`;
+  root.onclick = async (ev) => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.add !== undefined) { const r = await openDlg('Add research entry', form({ category: b.dataset.add, type: 'team' })); if (!r) return; if (r.type === 'verified' && !r.source.trim()) return toast('A verified reference needs a source'); await DB.put('research', { id: await DB.nextId('RES'), ...r, order: Date.now(), updated: new Date().toISOString() }); return renderResearch(); }
+    const id = b.closest('.entry')?.dataset.id; if (!id) return; const e = await DB.get('research', id);
+    if (b.dataset.a === 'edit') { const r = await openDlg('Edit research entry', form(e)); if (!r) return; if (r.type === 'verified' && !r.source.trim()) return toast('A verified reference needs a source'); Object.assign(e, r, { updated: new Date().toISOString() }); await DB.put('research', e); renderResearch(); }
+    if (b.dataset.a === 'del' && await confirmDlg(`Delete “${esc(e.title)}”?`)) { await DB.del('research', id); renderResearch(); }
+    if (b.dataset.a === 'up' || b.dataset.a === 'dn') { const same = items.filter((x) => x.category === e.category), i = same.findIndex((x) => x.id === id), j = i + (b.dataset.a === 'up' ? -1 : 1); if (j < 0 || j >= same.length) return; const o = same[j].order; same[j].order = e.order; e.order = o; await DB.put('research', e); await DB.put('research', same[j]); renderResearch(); }
+  };
+}
+/* ============================ MATHEMATICAL DESK (Rajat — Mathematical Modelling & Data Lead) ============================ */
+const MSEED = [
+  ['Mathematical model assumptions', 'Two point masses m₁, m₂ joined by rigid massless rods of length L₁, L₂; uniform gravity g; no friction or air resistance; planar motion. Angles are measured from the downward vertical.', '', 'The model is idealised: real rods have mass and pivots have friction.', REF_INT],
+  ['Variable definitions', 'State vector y = (θ₁, θ₂, ω₁, ω₂) with ωᵢ = θ̇ᵢ. Define δ = θ₁ − θ₂.', 'y = (θ₁, θ₂, ω₁, ω₂)\nδ = θ₁ − θ₂', 'θᵢ [rad], ωᵢ [rad/s], mᵢ [kg], Lᵢ [m], g [m/s²]', REF_VAL],
+  ['Coordinate system', 'Pivot at the origin, x to the right, y upward. Both bobs are located from the downward vertical.', 'x₁ = L₁ sin θ₁,   y₁ = −L₁ cos θ₁\nx₂ = L₁ sin θ₁ + L₂ sin θ₂,   y₂ = −L₁ cos θ₁ − L₂ cos θ₂', '', REF_VAL],
+  ['Kinetic energy derivation', 'Differentiate the coordinates, form ½mv² for each bob and simplify with cos δ.', 'T = ½(m₁+m₂)L₁²ω₁² + ½m₂L₂²ω₂² + m₂L₁L₂ω₁ω₂ cos δ', '', REF_VAL],
+  ['Potential energy derivation', 'Take zero height at the pivot level: V = m g y for each bob.', 'V = −(m₁+m₂) g L₁ cos θ₁ − m₂ g L₂ cos θ₂', 'Zero of potential energy is at the pivot.', REF_VAL],
+  ['Lagrangian formulation', 'The Lagrangian is kinetic minus potential energy.', 'ℒ = T − V', '', REF_VAL],
+  ['Euler–Lagrange equations', 'Apply d/dt(∂ℒ/∂θ̇ᵢ) − ∂ℒ/∂θᵢ = 0 for i = 1, 2.', '(m₁+m₂)L₁ θ₁″ + m₂L₂ θ₂″ cos δ + m₂L₂ ω₂² sin δ + (m₁+m₂) g sin θ₁ = 0\nm₂L₂ θ₂″ + m₂L₁ θ₁″ cos δ − m₂L₁ ω₁² sin δ + m₂ g sin θ₂ = 0', 'The two equations are coupled in the accelerations.', REF_VAL],
+  ['Coupled equations of motion', 'Written as a 2×2 linear system in (θ₁″, θ₂″). Its determinant m₂L₁L₂(m₁ + m₂ sin²δ) is always positive, so the system is never singular; solving gives the explicit accelerations used by the simulator.', '[(m₁+m₂)L₁   m₂L₂ cos δ ] [θ₁″]   [−m₂L₂ω₂² sin δ − (m₁+m₂) g sin θ₁]\n[ m₂L₁ cos δ    m₂L₂     ] [θ₂″] = [ m₂L₁ω₁² sin δ − m₂ g sin θ₂        ]\n\nθ₁″ = [−g(2m₁+m₂) sin θ₁ − m₂ g sin(θ₁−2θ₂) − 2 sin δ m₂(ω₂²L₂ + ω₁²L₁ cos δ)] / [L₁(2m₁+m₂−m₂ cos 2δ)]\nθ₂″ = [2 sin δ(ω₁²L₁(m₁+m₂) + g(m₁+m₂) cos θ₁ + ω₂²L₂m₂ cos δ)] / [L₂(2m₁+m₂−m₂ cos 2δ)]', 'Verified symbolically (SymPy) and numerically: max relative difference ≈ 10⁻¹⁵.', REF_VAL],
+  ['RK4 numerical integration', 'Convert to first order: θ₁′ = ω₁, θ₂′ = ω₂, ω₁′ = θ₁″, ω₂′ = θ₂″, i.e. y′ = F(y). Classical RK4 advances one step h:', 'k₁ = F(yₙ)\nk₂ = F(yₙ + (h/2)k₁)\nk₃ = F(yₙ + (h/2)k₂)\nk₄ = F(yₙ + h k₃)\nyₙ₊₁ = yₙ + (h/6)(k₁ + 2k₂ + 2k₃ + k₄)', 'Local error O(h⁵), global error O(h⁴). The validation report measured an observed order of 4.01–4.06 on a chaotic start. Stability caps h near 0.1; accuracy is the binding constraint (h ≤ 0.01 recommended).', REF_VAL],
+  ['Mechanical energy expressions', 'E = T + V is conserved by the exact dynamics, so its drift in the numerical solution is an independent correctness check. Drift is normalised by the scale (m₁+m₂) g L₁.', 'E = T + V\nΔE/scale = (E − E₀) / [(m₁+m₂) g L₁]', 'RK4 loses energy slowly (negative drift) and drift scales like h⁵.', REF_VAL],
+  ['SHM derivation', 'Single pendulum of length L and mass m. Restoring torque about the pivot: τ = −m g L sin θ, and τ = I θ″ with I = mL².', 'mL² θ″ = −m g L sin θ\nθ″ + (g/L) sin θ = 0', 'Point mass, massless rod, no damping.', ''],
+  ['Small-angle approximation', 'For small θ, sin θ ≈ θ − θ³/6 ≈ θ, which gives simple harmonic motion with ω₀ = √(g/L). The exact period for amplitude θ₀ is longer.', 'θ″ + (g/L) θ = 0\nT₀ = 2π√(L/g)\nT = T₀ / AGM(1, cos(θ₀/2)) ≈ T₀ (1 + θ₀²/16 + 11θ₀⁴/3072 + …)', 'The SHM period does not depend on amplitude; the real pendulum’s does.', ''],
+  ['Chaos-related mathematical analysis', 'Two trajectories that start Δθ₀ apart separate approximately exponentially at first: Δθ(t) ≈ Δθ₀ e^{λt}, where λ is a Lyapunov-type growth rate. Separation saturates at the size of the motion, so λ is estimated only over the early window.', 'Δθ(t) = √[(θ₁A−θ₁B)² + (θ₂A−θ₂B)²]\nλ ≈ ln(Δθ/Δθ₀) / t\nSmall-angle normal modes (equal m, L): ω² = (2 ∓ √2) g/L → 2.3972 and 5.7874 rad/s', 'For the chaotic start in the validation report, divergence was about 1 s⁻¹. λ depends on the initial condition and on the separation measure.', REF_VAL],
+];
+async function renderMath() {
+  const root = $('#v-math'), items = (await DB.all('derivations')).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  root.innerHTML = `<div class="card glass"><div class="bar"><div><h2 class="t">Rajat’s Mathematical Desk</h2><p class="sub" style="margin:0">Mathematical Modelling &amp; Data Lead. A structured, editable derivation workspace saved in this browser. Equations are set in a mathematical type face; references name the team documents they come from.</p></div><button class="btn pri" id="mAdd">+ New derivation</button></div></div>
+  <div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))">${items.map((d, i) => `<article class="card glass" data-id="${d.id}"><div class="bar"><h3 style="margin:0">${i + 1} · ${esc(d.heading)}</h3><span class="row"><button class="btn sm" data-a="up" aria-label="Move up">↑</button><button class="btn sm" data-a="dn" aria-label="Move down">↓</button><button class="btn sm" data-a="edit">Edit</button><button class="btn sm danger" data-a="del">Delete</button></span></div>
+   ${d.steps ? `<p class="note" style="white-space:pre-wrap;margin:10px 0 0"><b>Explanation.</b> ${esc(d.steps)}</p>` : ''}${d.equations ? `<div class="eq">${esc(d.equations)}</div>` : ''}${d.vars ? `<p class="note" style="white-space:pre-wrap"><b>Variables / notes.</b> ${esc(d.vars)}</p>` : ''}${d.assumptions ? `<p class="note"><b>Assumptions.</b> ${esc(d.assumptions)}</p>` : ''}${d.refs ? `<p class="note"><b>Reference.</b> ${esc(d.refs)}</p>` : ''}</article>`).join('')}</div>`;
+  const form = (d = {}) => `<label>Heading<input class="field" name="heading" required value="${esc(d.heading || '')}"></label><label>Step-by-step explanation<textarea class="field" name="steps" rows="4">${esc(d.steps || '')}</textarea></label><label>Equations (one per line)<textarea class="field" name="equations" rows="5" style="font-family:var(--math)">${esc(d.equations || '')}</textarea></label><label>Variable definitions<textarea class="field" name="vars" rows="2">${esc(d.vars || '')}</textarea></label><label>Assumptions<input class="field" name="assumptions" value="${esc(d.assumptions || '')}"></label><label>References<input class="field" name="refs" value="${esc(d.refs || '')}"></label>`;
+  $('#mAdd').onclick = async () => { const r = await openDlg('New derivation', form()); if (!r) return; await DB.put('derivations', { id: await DB.nextId('DER'), ...r, order: Date.now() }); renderMath(); };
+  root.onclick = async (ev) => {
+    const b = ev.target.closest('button[data-a]'); if (!b) return; const id = b.closest('article').dataset.id, d = await DB.get('derivations', id);
+    if (b.dataset.a === 'edit') { const r = await openDlg('Edit derivation', form(d)); if (!r) return; Object.assign(d, r); await DB.put('derivations', d); renderMath(); }
+    if (b.dataset.a === 'del' && await confirmDlg(`Delete “${esc(d.heading)}”?`)) { await DB.del('derivations', id); renderMath(); }
+    if (b.dataset.a === 'up' || b.dataset.a === 'dn') { const i = items.findIndex((x) => x.id === id), j = i + (b.dataset.a === 'up' ? -1 : 1); if (j < 0 || j >= items.length) return; const o = items[j].order; items[j].order = d.order; d.order = o; await DB.put('derivations', d); await DB.put('derivations', items[j]); renderMath(); }
+  };
+}
+/* ============================ NOTES / JOURNAL ============================ */
+const NKINDS = { note: 'Experiment note', unexpected: 'Unexpected observation', conclusion: 'Conclusion', idea: 'Research idea' };
+async function renderNotes() {
+  const root = $('#v-notes'), items = (await DB.all('notes')).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)), byDay = {}; items.forEach((n) => (byDay[n.date.slice(0, 10)] = byDay[n.date.slice(0, 10)] || []).push(n));
+  root.innerHTML = `<div class="card glass"><div class="bar"><div><h2 class="t">Notes &amp; experiment journal</h2><p class="sub" style="margin:0">Entries are saved in this browser, grouped by date, and can be linked to an experiment or observation IDs.</p></div><button class="btn pri" id="nAdd">+ New entry</button></div></div>
+  ${items.length ? Object.entries(byDay).map(([day, L]) => `<div class="card glass"><h3>${new Date(day + 'T12:00').toDateString()}</h3><div style="display:grid;gap:8px">${L.map((n) => `<div class="entry" data-id="${n.id}"><div class="row" style="justify-content:space-between"><span class="pill">${NKINDS[n.kind]}</span><span class="row"><button class="btn sm" data-a="edit">Edit</button><button class="btn sm danger" data-a="del">Delete</button></span></div><h4>${esc(n.title)}</h4><p>${esc(n.body)}</p><div class="meta"><span>${n.date.slice(11, 16)}</span>${n.expId ? `<span>Experiment: ${esc(n.expId)}</span>` : ''}${n.links.length ? `<span>Observations: ${n.links.map(esc).join(', ')}</span>` : ''}</div></div>`).join('')}</div></div>`).join('') : '<div class="card glass empty">No notes yet. Write the first experiment note.</div>'}`;
+  if (window.TeamAtomVineetRecord) window.TeamAtomVineetRecord.mount(root);   // adds Vineet's experimental record; existing notes untouched
+  const form = async (n = {}) => { const exps = await DB.all('experiments'), obs = await DB.all('observations'); return `<label>Title<input class="field" name="title" required value="${esc(n.title || '')}"></label><label>Type<select class="field" name="kind">${Object.entries(NKINDS).map(([k, v]) => `<option value="${k}" ${k === n.kind ? 'selected' : ''}>${v}</option>`).join('')}</select></label><label>Note<textarea class="field" name="body" rows="6">${esc(n.body || '')}</textarea></label><label>Attach to experiment<select class="field" name="expId"><option value="">— none —</option>${exps.map((e) => `<option value="${e.id}" ${e.id === n.expId ? 'selected' : ''}>${e.id} — ${esc(e.name)}</option>`).join('')}</select></label><label>Linked observation IDs (comma separated${obs.length ? ', e.g. ' + obs[0].id : ''})<input class="field" name="links" value="${esc((n.links || []).join(', '))}"></label>`; };
+  const norm = (r) => ({ title: r.title, kind: r.kind, body: r.body, expId: r.expId, links: r.links.split(',').map((s) => s.trim().toUpperCase()).filter(Boolean) });
+  $('#nAdd').onclick = async () => { const r = await openDlg('New journal entry', await form({ kind: 'note' })); if (!r) return; await DB.put('notes', { id: await DB.nextId('NOTE'), date: new Date().toISOString(), ...norm(r) }); renderNotes(); };
+  root.onclick = async (ev) => { const b = ev.target.closest('button[data-a]'); if (!b) return; const id = b.closest('.entry').dataset.id, n = await DB.get('notes', id);
+    if (b.dataset.a === 'edit') { const r = await openDlg('Edit entry', await form(n)); if (!r) return; Object.assign(n, norm(r)); await DB.put('notes', n); renderNotes(); }
+    if (b.dataset.a === 'del' && await confirmDlg(`Delete “${esc(n.title)}”?`)) { await DB.del('notes', id); renderNotes(); } };
+}
+/* ============================ UNDERSTANDING THE PHYSICS (changes with the active mode) ============================ */
+function renderPhys() {
+  const root = $('#v-phys'), c = cfg[activeMode], rt = cur(), D = derived(rt); let html = '';
+  const sec = (t, b) => `<div class="card glass"><h3>${t}</h3>${b}</div>`, eq = (t) => `<div class="eq">${t}</div>`;
+  if (activeMode === 'dumb') {
+    html = sec('What is a pendulum?', '<p class="note">A weight hanging from a string or rod that swings back and forth. Hold it to one side and let go: it swings down, passes the middle, climbs the other side and returns.</p>') +
+      sec('Equilibrium and the restoring force', '<p class="note">The <b>equilibrium position</b> is hanging straight down, where it would stay at rest. Pull it aside and gravity pulls it back toward that middle position — the <b>restoring force</b>. It always points back to the middle, so the pendulum oscillates instead of falling away.</p>') +
+      sec('Gravity, oscillation and length', `<p class="note"><b>Gravity</b> is the force driving the swing — on the Moon (g = 1.62 m/s²) the same pendulum swings much more slowly. One <b>oscillation</b> is one full there-and-back swing. A <b>longer</b> pendulum swings more slowly: its period grows with √L.</p>${eq('T = 2π√(L / g)')}<p class="note">With your settings (L = ${fmt(c.L1, 2)} m, g = ${fmt(c.g, 2)} m/s²) this gives <b>T = ${fmt(D.T0, 3)} s</b>. This is the <b>small-angle approximation</b>: it is accurate for small swings and slightly too short for big ones.</p>`) +
+      sec('Does the starting angle matter?', '<p class="note">For small swings the period barely changes with angle. For big swings the real pendulum takes noticeably longer than the formula says. The energy keeps trading between <b>movement energy</b> (fastest at the bottom) and <b>height energy</b> (greatest at the sides).</p>');
+  } else if (activeMode === 'single') {
+    html = sec('Simple harmonic motion', `<p class="note">A system shows <b>SHM</b> when the restoring torque is proportional to the displacement. For the pendulum that is only approximately true, for small angles.</p>${eq('Restoring torque: τ = −m g L sin θ\nExact equation:  θ″ + (g/L) sin θ = 0\nSHM approximation (sin θ ≈ θ):  θ″ + (g/L) θ = 0')}`) +
+      sec('Variables', '<p class="note"><b>Angular displacement θ</b> — angle from the downward vertical. <b>Angular velocity ω = dθ/dt.</b> <b>Angular acceleration α = d²θ/dt².</b> Kinetic energy ½mL²ω²; potential energy mgL(1 − cos θ) (exact) or ½mgLθ² (SHM). Total energy is constant for the exact model.</p>') +
+      sec('Period and frequency', `${eq('ω₀ = √(g/L)\nf = ω₀/2π\nT₀ = 2π√(L/g)\nExact: T = T₀ / AGM(1, cos(θ₀/2)) ≈ T₀(1 + θ₀²/16 + …)')}<p class="note">Right now: T₀ = <b>${fmt(D.T0, 4)} s</b>, exact T for θ₀ = ${fmt(Math.abs(rt.init.y[0]) * R2D, 1)}° is <b>${fmt(D.Tex, 4)} s</b> (${fmt((D.Tex / D.T0 - 1) * 100, 2)}% longer).</p>`) +
+      sec('When does the SHM approximation fail?', '<p class="note">The small-angle condition is θ₀ ≪ 1 rad. At 10° the exact period is only about 0.2% longer; at 30° about 1.7%; at 60° about 7%; at 90° about 18%. The SHM model keeps a constant period at every amplitude, so it drifts out of step with the exact motion as the angle grows — use “Compare both” to see it. The exact nonlinear model is <b>not</b> SHM at large amplitude.</p>') +
+      sec('Energy exchange', '<p class="note">Energy moves between potential and kinetic form while the total stays constant (for this frictionless model). Check the Energy graph.</p>');
+  } else {
+    html = sec('Deterministic, nonlinear and chaotic', `<p class="note">The double pendulum obeys exact equations — there is no randomness. But the equations are <b>nonlinear</b> (sines and products of angles and velocities), so the motion can be <b>aperiodic</b> (never exactly repeating) while remaining <b>bounded</b> (the bobs never leave the circle of radius L₁ + L₂).</p>${eq('θ₁″ = f₁(θ₁, θ₂, ω₁, ω₂),   θ₂″ = f₂(θ₁, θ₂, ω₁, ω₂)')}`) +
+      sec('Sensitivity to initial conditions', `<p class="note">Two systems start almost identically (here Δθ₁ = <b>${fmt(c.eps * 1000, 3)} mrad</b>). Their separation grows roughly exponentially at first, then saturates at the size of the motion.</p>${eq('Δθ(t) ≈ Δθ₀ e^{λt}')}<p class="note">Current separation: <b>${D.sep !== undefined ? fmt(D.sep, 5) : '—'} rad</b> at t = ${fmt(rt.t, 2)} s.</p>`) +
+      sec('Trajectory divergence and the Lyapunov exponent', '<p class="note">The Lyapunov exponent λ measures the average exponential rate of divergence. λ &gt; 0 indicates chaos. It is not a universal constant: it depends on the initial condition, on how separation is measured and on the time window. The team’s validation report measured divergence of about 1 s⁻¹ for its chaotic start.</p>') +
+      sec('Numerical limitations', `<p class="note">RK4 with step h = ${fmt(c.h, 4)} s has global error O(h⁴) and loses energy slowly. Because errors also grow exponentially, a simulated chaotic trajectory is only trustworthy for a finite time. Current energy drift: <b>${D.drift.toExponential(2)}</b> (relative).</p>`) +
+      sec('Chaos is not randomness', '<p class="note">Run the same initial conditions twice and you get the same trajectory. Chaos means that tiny differences in the starting state are amplified, so long-term prediction is impractical — not that the behaviour is random. Also, not every double-pendulum motion is chaotic: small swings from rest are nearly regular.</p>');
+  }
+  root.innerHTML = `<div class="card glass"><div class="bar"><div><h2 class="t">Understanding the physics</h2><p class="sub" style="margin:0">This page follows the active mode: <b>${MODES[activeMode].name}</b>. Switch mode in the navigation to change it.</p></div></div></div><div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))">${html}</div>`;
+}
+/* ============================ NAVIGATION & BOOT ============================ */
+const NAV = [['dumb', 'Dumb Mode'], ['single', 'Single Pendulum'], ['chaos', 'Chaos Theory'], ['obs', 'Observations'], ['calc', 'Calculator'], ['research', 'Suyash’s Research Desk'], ['math', 'Rajat’s Mathematical Desk'], ['notes', 'Notes'], ['phys', 'Understanding the Physics']];
+function setMode(m) {
+  if (drag) endDrag(); activeMode = m; hover = null; buildControls(); buildTabs(); renderPredOut(); syncUiFromRT(); refreshDash(true); updateRunBtn(); updateChrome();
+  const di = $('#dumbInfo'); di.style.display = m === 'dumb' ? '' : 'none'; $('#cardTraj').style.display = m === 'dumb' ? 'none' : ''; $('#btnTwin').style.display = m === 'chaos' ? '' : 'none'; syncTwinBtn(); qcRefresh(); $('#rowCmp').style.display = m === 'chaos' ? '' : 'none'; fitStage();
+}
+function syncUiFromRT() { const rt = cur(); $('#pauseTrail').checked = rt.trailPaused; }
+function updateChrome() {
+  $('#modeChip').innerHTML = `Active mode: <b>${MODES[activeMode].name}</b>`; $('#stageBadge').textContent = MODES[activeMode].name;
+  $('#stageLegend').innerHTML = activeMode === 'chaos' ? `<span><i style="background:rgb(${COL.g})"></i>Bob 1</span><span><i style="background:rgb(${COL.b})"></i>Bob 2</span>${cfg.chaos.showB ? `<span><i style="background:rgb(${COL.gB});opacity:.6"></i>Perturbed twin</span>` : ''}` : (cfg[activeMode].model === 'both' && activeMode === 'single' ? `<span><i style="background:rgb(${COL.g})"></i>Exact</span><span><i style="background:rgb(${COL.gB});opacity:.6"></i>SHM</span>` : `<span><i style="background:rgb(${COL.g})"></i>Bob</span>`);
+  $$('#nav button').forEach((b) => b.setAttribute('aria-selected', b.dataset.v === (['dumb', 'single', 'chaos'].includes(b.dataset.v) ? (activeView === 'sim' && activeMode === b.dataset.v ? b.dataset.v : '') : activeView)));
+}
+function show(v) {
+  if (['dumb', 'single', 'chaos'].includes(v)) { activeView = 'sim'; if (v !== activeMode) setMode(v); else setMode(v); }
+  else { activeView = v; }
+  $$('.view').forEach((s) => s.classList.remove('on')); $('#v-' + (activeView === 'sim' ? 'sim' : v)).classList.add('on'); updateChrome();
+  if (v === 'obs') renderObs(); if (v === 'calc') renderCalc(); if (v === 'research') renderResearch(); if (v === 'math') renderMath(); if (v === 'notes') renderNotes(); if (v === 'phys') renderPhys();
+  if (activeView === 'sim') { fitStage(); drawChart(); }
+}
+function renderDumbInfo(D) {
+  const c = cfg.dumb, rt = RT.dumb, frac = D.e.E > 0 ? D.e.T / D.e.E : 0;
+  $('#dumbInfo').innerHTML = `<h3>What you are seeing</h3><div class="cols"><div><p class="note"><b>Swings completed:</b> ${D.osc} &nbsp; <b>Time:</b> ${fmt(rt.t, 2)} s</p><p class="note"><b>Period calculator</b> — how long one swing takes:</p><div class="eq">T = 2π√(L/g) = 2π√(${fmt(c.L1, 2)} / ${fmt(c.g, 2)}) = ${fmt(D.T0, 3)} s</div><p class="note"><i>This is the small-angle approximation: very accurate for small swings, slightly short for large ones.</i></p></div>
+    <div><p class="note"><b>Energy:</b> movement energy ${Math.round(frac * 100)}% · height energy ${Math.round((1 - frac) * 100)}%</p><div style="height:10px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden"><div style="width:${frac * 100}%;height:100%;background:#d8d8d8"></div></div><p class="note" style="margin-top:8px">At the sides the pendulum is highest and almost still (all height energy). At the bottom it is fastest (all movement energy). The total stays the same.</p></div>
+    <div><p class="note"><b>Try this:</b><br>• <b>Let go</b> — gravity pulls the weight toward the middle, and it overshoots.<br>• <b>Longer string</b> — slower swings.<br>• <b>Bigger start angle</b> — a longer, slightly slower swing.<br>• <b>Less gravity</b> (Moon) — slower swings.</p></div></div>`;
+}
+async function boot() {
+  await DB.open();
+  await seedOnce('research', async () => { for (const [i, e] of RSEED.entries()) await DB.put('research', { id: await DB.nextId('RES'), category: e[0], type: e[1], title: e[2], body: e[3], source: e[4], order: i, updated: new Date().toISOString() }); });
+  await seedOnce('math', async () => { for (const [i, e] of MSEED.entries()) await DB.put('derivations', { id: await DB.nextId('DER'), heading: e[0], steps: e[1], equations: e[2], vars: e[3], assumptions: '', refs: e[4], order: i }); });
+  Object.keys(MODES).forEach((m) => (RT[m] = newRT(m)));
+  const nav = $('#nav'); NAV.forEach(([k, l]) => { const b = h(`<button type="button" role="tab" data-v="${k}">${l}</button>`); b.onclick = () => show(k); nav.appendChild(b); });
+  // simulation controls
+  $('#btnRun').onclick = () => { const rt = cur(); if (rt.warn && !rt.running) rt.warn = ''; rt.running = !rt.running; rt.started = true; rt.acc = 0; updateRunBtn(); };
+  $('#btnReset').onclick = () => { const n = resetRT(activeMode); n.warn = ''; renderPredOut(); updateRunBtn(); refreshDash(true); };
+  $('#btnFwd').onclick = () => { stepForward(cur()); cur().started = true; refreshDash(true); updateRunBtn(); };
+  $('#btnBack').onclick = () => { if (!stepBack(cur())) toast('Already at the start'); refreshDash(true); };
+  $('#btnTwin').onclick = () => { cfg.chaos.showB = !cfg.chaos.showB; syncTwinBtn(); buildControls(); updateChrome(); drawChart(); };
+  $('#zIn').onclick = () => (view.zoom = clamp(view.zoom * 1.2, 0.5, 2.5)); $('#zOut').onclick = () => (view.zoom = clamp(view.zoom / 1.2, 0.5, 2.5)); $('#zFit').onclick = () => (view.zoom = 1);
+  qcInit();
+  $('#btnApplyReset').onclick = () => { restartRun(); toast('Restarted from the initial conditions'); };
+  $('#speed').oninput = (e) => { speedMul = +e.target.value; $('#speedOut').textContent = speedMul.toFixed(1) + '×'; };
+  $$('input[name=dragmode]').forEach((r) => r.onchange = () => { view.dragMode = r.value; $('#throwOut').textContent = r.value === 'throw' ? 'Throw: flick a bob — the speed of your drag sets its angular velocity.' : 'Position only: ω is set to 0 on release.'; });
+  // trajectory panel
+  $('#btnPredict').onclick = doPredict; $('#btnClearPred').onclick = () => { cur().pred = null; renderPredOut(); };
+  $('#btnClearTrail').onclick = () => { const rt = cur(); Object.values(rt.trails).forEach((a) => (a.length = 0)); toast('Historical trails cleared'); };
+  $('#pauseTrail').onchange = (e) => { cur().trailPaused = e.target.checked; };
+  $('#showHist').onchange = (e) => (view.showHist = e.target.checked); $('#showPred').onchange = (e) => (view.showPred = e.target.checked); $('#cmpPert').onchange = (e) => { view.cmpPert = e.target.checked; renderPredOut(); };
+  $('#horizon').onchange = (e) => (view.horizon = +e.target.value);
+  [['trDur', 'trDur', (v) => v], ['trInt', 'trInt', (v) => v.toFixed(1)], ['trOp', 'trOp', (v) => v.toFixed(2)], ['prOp', 'prOp', (v) => v.toFixed(2)]].forEach(([id, k, f]) => { const el = $('#' + id); el.oninput = () => { view[k] = +el.value; $('#' + id + 'O').textContent = f(+el.value); }; });
+  addEventListener('keydown', (e) => { if (activeView !== 'sim' || !e.target.closest || !e.target.closest('#stagewrap, .timepanel') || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.tagName === 'BUTTON') return; if (e.code === 'Space') { e.preventDefault(); $('#btnRun').click(); } if (e.key === 'r') $('#btnReset').click(); if (e.key === 'ArrowRight' && !cur().running) $('#btnFwd').click(); if (e.key === 'ArrowLeft' && !cur().running) $('#btnBack').click(); });
+  new ResizeObserver(() => { fitStage(); drawChart(); }).observe($('#stagewrap')); addEventListener('resize', () => { fitStage(); drawChart(); });
+  show('chaos'); renderPredOut();
+  requestAnimationFrame(frame); window.__lab = { RT, cfg, cur, derived, Engine, DB, captureObs, show, setMode, view };
+}
+boot();
+
+function syncTwinBtn() { const on = cfg.chaos.showB, b = $('#btnTwin'); b.textContent = on ? 'Hide twin' : 'Show twin'; b.setAttribute('aria-pressed', !on); }
+
+/* ============================ QUICK CALCULATOR (always visible beside the simulation) ============================ */
+const QC = { deg: true, ans: 0, hist: [] };
+function calcEval(src, deg, ans) {
+  const s = src.replace(/×/g, '*').replace(/÷/g, '/').replace(/[−–]/g, '-').replace(/π/g, 'pi').replace(/√/g, 'sqrt').replace(/²/g, '^2').replace(/\s+/g, '').toLowerCase();
+  let i = 0; const err = (m) => { throw new Error(m); };
+  const F = { sin: (x) => Math.sin(deg ? x * D2R : x), cos: (x) => Math.cos(deg ? x * D2R : x), tan: (x) => Math.tan(deg ? x * D2R : x), asin: (x) => (deg ? R2D : 1) * Math.asin(x), acos: (x) => (deg ? R2D : 1) * Math.acos(x), atan: (x) => (deg ? R2D : 1) * Math.atan(x), sqrt: Math.sqrt, ln: Math.log, log: Math.log10, exp: Math.exp, abs: Math.abs };
+  function expr() { let v = term(); while (s[i] === '+' || s[i] === '-') { const o = s[i++], r = term(); v = o === '+' ? v + r : v - r; } return v; }
+  function term() { let v = unary(); while (s[i] === '*' || s[i] === '/' || (s[i] && /[a-z(\d.]/.test(s[i]) && s[i] !== 'e' || false)) { if (s[i] === '*' || s[i] === '/') { const o = s[i++], r = unary(); if (o === '/' && r === 0) err('Division by zero'); v = o === '*' ? v * r : v / r; } else { v *= unary(); } } return v; }
+  function unary() { if (s[i] === '-') { i++; return -unary(); } if (s[i] === '+') { i++; return unary(); } return power(); }
+  function power() { const b = primary(); if (s[i] === '^') { i++; return Math.pow(b, unary()); } return b; }
+  function primary() {
+    if (s[i] === '(') { i++; const v = expr(); if (s[i] !== ')') err('Missing )'); i++; return v; }
+    const m = /^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/.exec(s.slice(i)); if (m) { i += m[0].length; return parseFloat(m[0]); }
+    const n = /^[a-z]+/.exec(s.slice(i)); if (!n) err('Unexpected ' + (s[i] || 'end')); const name = n[0];
+    if (name === 'pi') { i += 2; return Math.PI; } if (name === 'ans') { i += 3; return ans; } if (name === 'e' ) { i += 1; return Math.E; }
+    if (F[name]) { i += name.length; if (s[i] !== '(') err('Use ' + name + '( … )'); i++; const v = expr(); if (s[i] !== ')') err('Missing )'); i++; const r = F[name](v); return r; }
+    return err('Unknown “' + name + '”');
+  }
+  if (!s) err('Empty'); const v = expr(); if (i < s.length) err('Unexpected ' + s[i]); if (!Number.isFinite(v)) err('Undefined result'); return v;
+}
+const qcFmt = (x) => (Math.abs(x) >= 1e10 || (x !== 0 && Math.abs(x) < 1e-6)) ? x.toExponential(8).replace(/\.?0+e/, 'e') : String(+x.toPrecision(12));
+function qcInsert(txt) { const i = $('#qcIn'), a = i.selectionStart ?? i.value.length, b = i.selectionEnd ?? a; i.value = i.value.slice(0, a) + txt + i.value.slice(b); i.focus(); const p = a + txt.length; i.setSelectionRange(p, p); }
+function qcEquals(srcOverride) {
+  const inp = $('#qcIn'), src = srcOverride ?? inp.value; if (!src.trim()) return;
+  try { const v = calcEval(src, QC.deg, QC.ans); QC.ans = v; QC.hist.unshift(`${src} = ${qcFmt(v)}`); QC.hist = QC.hist.slice(0, 3); $('#qcOut').textContent = qcFmt(v); $('#qcOut').style.opacity = 1; }
+  catch (e) { $('#qcOut').textContent = e.message; $('#qcOut').style.opacity = .6; }
+  $('#qcHist').innerHTML = QC.hist.map(esc).join('<br>');
+}
+function qcRefresh() {
+  const c = cfg[activeMode], d = MODES[activeMode].kind === 'double', rt = cur(), D = derived(rt), vals = [['L₁', c.L1], ['g', c.g], ['m₁', c.m1], ['θ₁ (°)', rt.A[0] * R2D], ['ω₁', rt.A[d ? 2 : 1]]];
+  if (d) vals.splice(1, 0, ['L₂', c.L2]), vals.push(['m₂', c.m2], ['θ₂ (°)', rt.A[1] * R2D], ['ω₂', rt.A[3]], ['E (J)', D.e.E]); else vals.push(['T₀ (s)', D.T0], ['E (J)', D.e.E]);
+  $('#qcVals').innerHTML = vals.map((v, i) => `<button type="button" class="btn sm" data-i="${i}" title="${esc(v[0])} = ${fmt(v[1], 6)}">${v[0]}</button>`).join('');
+  $$('#qcVals button').forEach((b) => (b.onclick = () => qcInsert(String(+(+vals[+b.dataset.i][1]).toPrecision(8)))));
+  const L = c.L1, g = c.g, forms = [['T₀ = 2π√(L/g)', `2*π*√(${L}/${g})`], ['ω₀ = √(g/L)', `√(${g}/${L})`], ['f = 1/T₀', `1/(2*π*√(${L}/${g}))`], ['g = 4π²L/T²  (enter T)', `4*π^2*${L}/(T)^2`]];
+  if (!d) forms.push(['T exact (θ₀)', `2*π*√(${L}/${g})*(1+(${+(Math.abs(rt.init.y[0])).toPrecision(5)})^2/16+11*(${+(Math.abs(rt.init.y[0])).toPrecision(5)})^4/3072)`]);
+  $('#qcForm').innerHTML = forms.map((f, i) => `<button type="button" class="btn sm" data-f="${i}">${f[0]}</button>`).join('');
+  $$('#qcForm button').forEach((b) => (b.onclick = () => { const e = forms[+b.dataset.f][1]; $('#qcIn').value = e; if (e.includes('(T)')) { $('#qcIn').focus(); toast('Replace T with your measured period, then press ='); } else qcEquals(); }));
+}
+function qcInit() {
+  const keys = [['DEG', 'mode'], ['C', 'clr'], ['⌫', 'bs'], ['(', 'ins'], [')', 'ins'], ['sin', 'fn'], ['cos', 'fn'], ['tan', 'fn'], ['^', 'op'], ['√', 'fn'], ['7'], ['8'], ['9'], ['÷', 'op'], ['ln', 'fn'], ['4'], ['5'], ['6'], ['×', 'op'], ['log', 'fn'], ['1'], ['2'], ['3'], ['−', 'op'], ['π', 'ins'], ['0'], ['.'], ['Ans', 'ins'], ['+', 'op'], ['=', 'eq']];
+  const K = $('#qcKeys'); K.innerHTML = keys.map(([k, t]) => `<button type="button" class="btn ${t === 'op' ? 'op' : t === 'eq' ? 'eqk' : ''}" data-k="${k}" data-t="${t || 'ins'}" ${k === 'DEG' ? 'id="qcMode" aria-label="Angle unit"' : ''}>${k}</button>`).join('');
+  K.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k, t = b.dataset.t, i = $('#qcIn');
+    if (t === 'mode') { QC.deg = !QC.deg; b.textContent = QC.deg ? 'DEG' : 'RAD'; } else if (t === 'clr') { i.value = ''; $('#qcOut').textContent = '0'; } else if (t === 'bs') { i.value = i.value.slice(0, -1); i.focus(); }
+    else if (t === 'eq') qcEquals(); else if (t === 'fn') qcInsert(k === '√' ? '√(' : k + '('); else qcInsert(k); };
+  $('#qcIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); qcEquals(); } e.stopPropagation(); });
+  new IntersectionObserver(([e]) => { labVisible = e.isIntersecting; }, { threshold: 0 }).observe($('#lab') || document.body);
+  qcRefresh(); setInterval(() => { if (labVisible && !$('#qcIn').matches(':focus')) qcRefresh(); }, 2500);
+}
+
+
+</script>
+</body>
+</html>
