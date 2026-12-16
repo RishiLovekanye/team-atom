@@ -43,6 +43,8 @@ img,video,canvas{display:block;max-width:100%}
   filter:saturate(1.25) contrast(1.03)}   /* full sakura colour in the intro */
 @media (max-aspect-ratio:1/1){.hero video{object-fit:contain}}     /* portrait: keep the whole logo on screen */
 .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,0) 0,rgba(0,0,0,.35) 40%,rgba(0,0,0,.8) 78%,#000 100%)}
+.mit-logo{position:absolute;z-index:3;left:max(16px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top));padding:8px 10px;border-radius:var(--r-card);background:rgba(255,255,255,.88);border:1px solid var(--line);box-shadow:0 10px 35px rgba(0,0,0,.30);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.mit-logo img{width:clamp(180px,17vw,240px);height:auto;mix-blend-mode:multiply}
 .hero-petals{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .hero-play,.hero-cue{z-index:3}
 .hero{cursor:crosshair}
@@ -101,6 +103,7 @@ img,video,canvas{display:block;max-width:100%}
 .team-card .atom{width:34px;height:auto;aspect-ratio:139/128;object-fit:contain;margin:0 0 var(--s4);opacity:.92;align-self:flex-start}
 .team-card h3{margin:0;font:500 clamp(26px,2.2vw,30px)/1.12 var(--font);letter-spacing:.005em;color:#f1f1f1}
 .team-card h3 .div{display:inline-flex;flex-direction:column;justify-content:center;margin:-8px 0 -8px 6px;vertical-align:2px;font:500 9px/1.3 var(--font);letter-spacing:.03em;text-transform:uppercase;color:var(--text-3);text-shadow:none;white-space:nowrap}
+.team-card .prn{position:absolute;right:var(--s3);top:var(--s4);margin:0;font:500 11px/31px var(--font);letter-spacing:.06em;color:var(--text-3);font-variant-numeric:tabular-nums}
 .team-card .role{margin:var(--s1) 0 0;font:500 12px/1.55 var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--text-3)}
 .team-card hr{width:100%;height:1px;margin:var(--s3) 0;border:0;background:linear-gradient(90deg,rgba(255,255,255,.22),rgba(255,255,255,.04))}
 .team-card ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}
@@ -288,6 +291,7 @@ img,video,canvas{display:block;max-width:100%}
   <!-- ============ HERO ============ -->
   <section class="hero" id="hero" aria-label="TEAM ATOM introduction">
     <h1 class="sr">TEAM ATOM</h1>
+    <div class="mit-logo"><img src="assets/img/mit-aoe-logo.png" width="405" height="105" alt="MIT Academy of Engineering (An Autonomous Institute affiliated to Savitribai Phule Pune University)"></div>
     <video id="heroVideo" muted playsinline autoplay preload="auto" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" aria-label="TEAM ATOM cinematic introduction animation" width="1920" height="1080"></video>
     <canvas class="hero-petals" id="petals" aria-hidden="true"></canvas>
     <button class="hero-play" id="heroPlay" type="button" aria-label="Play the introduction">
@@ -319,6 +323,7 @@ img,video,canvas{display:block;max-width:100%}
     <ul class="team-grid">
       <li class="team-card glass reveal" data-reveal tabindex="0" aria-labelledby="m2">
         <img class="atom" src="assets/img/logo-mark-128.png" width="139" height="128" alt="TEAM ATOM orbital symbol" loading="lazy">
+        <p class="prn">PRN 202601210096</p>
         <h3 id="m2" class="lum">Rajat <span class="div">CS81</span></h3><p class="role">Mathematical Modelling &amp; Data Lead</p><hr>
         <ul class="lum-soft">
           <li>Develop mathematical relationships used in the simulation.</li>
@@ -330,6 +335,7 @@ img,video,canvas{display:block;max-width:100%}
       </li>
       <li class="team-card glass reveal" data-reveal tabindex="0" aria-labelledby="m1">
         <img class="atom" src="assets/img/logo-mark-128.png" width="139" height="128" alt="TEAM ATOM orbital symbol" loading="lazy">
+        <p class="prn">PRN 202601210101</p>
         <h3 id="m1" class="lum">Suyash <span class="div">CS81</span></h3><p class="role">Physics &amp; Research Lead</p><hr>
         <ul class="lum-soft">
           <li>Research underlying physics principles.</li>
@@ -341,6 +347,7 @@ img,video,canvas{display:block;max-width:100%}
       </li>
       <li class="team-card glass reveal" data-reveal tabindex="0" aria-labelledby="m3">
         <img class="atom" src="assets/img/logo-mark-128.png" width="139" height="128" alt="TEAM ATOM orbital symbol" loading="lazy">
+        <p class="prn">PRN 202601210100</p>
         <h3 id="m3" class="lum">Vineet <span class="div">CS81</span></h3><p class="role">Documentation &amp; Testing Lead</p><hr>
         <ul class="lum-soft">
           <li>Prepare the Stage 2 proposal.</li>
@@ -352,6 +359,7 @@ img,video,canvas{display:block;max-width:100%}
       </li>
       <li class="team-card glass reveal" data-reveal tabindex="0" aria-labelledby="m4">
         <img class="atom" src="assets/img/logo-mark-128.png" width="139" height="128" alt="TEAM ATOM orbital symbol" loading="lazy">
+        <p class="prn">PRN 202601210105</p>
         <h3 id="m4" class="lum">Rishikesh <span class="div"><span>CS81</span><span>Team Leader</span></span></h3><p class="role">Project Lead &amp; Simulator Development Lead</p><hr>
         <ul class="lum-soft">
           <li>Coordinate overall project planning and team responsibilities.</li>
